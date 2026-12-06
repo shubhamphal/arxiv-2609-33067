@@ -1,0 +1,234 @@
+version: "v0.4"
+
+project:
+  name: arxiv-2609-33067
+  description: >-
+    Lean 4 formalization resolving the open almost-sure lower inequality in
+    Section 4, Equation (22) (page 12) of Hegyvari, Pham, and Xue
+    (arXiv:2609.33067v1) for the maximal arithmetic-progression length L_u(N)
+    inside the subset-sum set of the recursive binary generator sequence
+    X_0 = 1, X_{n + 1} = 2 X_n + u_n. Using an exposure-tilted paired-slot
+    overlapping-window second-moment method and four-region Fourier local
+    central limit analysis, proves that across every bias p in [0, 1] an i.i.d.
+    Bernoulli(p) sequence almost surely satisfies exp(c sqrt(log N)) <= L_u(N)
+    eventually for every c < sqrt(2 log 2) (and hence for c = 1, including on
+    the canonical fair coin-flip space), removing the sqrt(log log N) loss in
+    Theorem 1.1 of Hegyvari, Pham, and Xue. Also establishes the matching
+    all-bias sqrt(2 log 2) disjoint-block-switch first-moment barrier, the
+    inhomogeneous O(n^{-alpha}) decaying-bias stretched-exponential and
+    summable-bias linear phase transition, and deterministic completeness,
+    periodic, factor-complexity, Sturmian, and universal lower bounds, while
+    the companion upper bound L_u(N) <= exp(C sqrt(log N)) of Conjecture 1.3
+    and Equation (22) remains open.
+  authors:
+    - Shubham Milind Phal
+    - Gemini (Google DeepMind)
+  license: Apache-2.0
+  responsible_maintainers:
+    - Shubham Milind Phal
+
+classification:
+  arxiv:
+    - math.CO
+    - math.NT
+    - math.PR
+  msc2020:
+    - "05D40"
+    - "11B25"
+    - "11B75"
+    - "11B85"
+    - "60C05"
+    - "60F15"
+
+sources:
+  - type: paper
+    title: "Arithmetic Progressions in a Random Binary Subset-Sum Set"
+    authors:
+      - Norbert Hegyvari
+      - Thang Pham
+      - Boqing Xue
+    id: "arXiv:2609.33067"
+    location: "https://arxiv.org/abs/2609.33067"
+    relationship: background
+    note: >-
+      arXiv:2609.33067v1 (submitted September 27, 2026, 14 pages). Section 4,
+      Equation (22), page 12 formulates the two-sided almost-sure problem
+      exp(c sqrt(log N)) <= L_u(N) <= exp(C sqrt(log N)) strengthening
+      Conjecture 1.3 (page 3) and explicitly notes the open lower inequality
+      exp(c sqrt(log N)) <= L_u(N) resolved here across all p in [0, 1]; the
+      companion upper inequality remains open.
+    license: arXiv-nonexclusive-distrib-1.0
+    author_endorsement: not-contacted
+  - type: original-proof
+    title: "On the Almost-Sure Lower Bound for Arithmetic Progressions in a Random Binary Subset-Sum Set"
+    authors:
+      - Shubham Milind Phal
+      - Gemini (Google DeepMind)
+    location: "paper/arxiv_2609_33067.pdf"
+    relationship: other
+    note: >-
+      Companion exposition bundled at paper/arxiv_2609_33067.tex and
+      paper/arxiv_2609_33067.pdf with line-anchored correspondence to
+      Arxiv260933067.lean.
+    license: Apache-2.0
+    author_endorsement: participated
+
+status:
+  scope: complete
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+
+automation:
+  methods:
+    - method: agent
+      models:
+        - Gemini
+      framework: Google DeepMind multi-agent proving harness
+      tool_setup: >-
+        Gemini multi-agent system performing proof construction, Lean 4
+        formalization against Mathlib, kernel and axiom verification,
+        comparator checking, and AMS paper preparation.
+
+fidelity:
+  divergences: ""
+
+review:
+  status: self-assessed
+  reviewers:
+    - Shubham Milind Phal
+  notes: >-
+    Verified with zero sorry declarations, strict Mathlib standard linter
+    cleanliness, standard Lean axioms only (propext, Classical.choice,
+    Quot.sound), and independent comparator verification of all 17 exported
+    theorems against Challenge.lean.
+
+alignment:
+  namespace: Arxiv260933067
+  entrypoints:
+    - Arxiv260933067.lean
+    - Challenge.lean
+    - Solution.lean
+  definitions:
+    - lean: Arxiv260933067.generatorSeq
+      source: "paper/arxiv_2609_33067.pdf (Sections 1 and 2)"
+      note: "Arxiv260933067.lean:L14. Recursive generator sequence X_0 = 1, X_{n + 1} = 2 X_n + u_n."
+    - lean: Arxiv260933067.subsetSumSet
+      source: "paper/arxiv_2609_33067.pdf (Sections 1 and 2)"
+      note: "Arxiv260933067.lean:L19. Nonempty finite subset-sums of generatorSeq u."
+    - lean: Arxiv260933067.IsAPInSubsetSum
+      source: "paper/arxiv_2609_33067.pdf (Sections 1 and 2)"
+      note: "Arxiv260933067.lean:L23. Arithmetic progression of length l and step d >= 1 in subsetSumSet u within [1, N]."
+    - lean: Arxiv260933067.maxAPLength
+      source: "paper/arxiv_2609_33067.pdf (Sections 1 and 2)"
+      note: "Arxiv260933067.lean:L28. Maximum AP length L_u(N) in subsetSumSet u within [1, N]."
+    - lean: Arxiv260933067.IsBinarySeq
+      source: "paper/arxiv_2609_33067.pdf (Sections 1 and 2)"
+      note: "Arxiv260933067.lean:L32. Binary sequence predicate u n in {0, 1}."
+    - lean: Arxiv260933067.IsDisjointBlockSwitch
+      source: "paper/arxiv_2609_33067.pdf (Sections 1 and 2)"
+      note: "Arxiv260933067.lean:L36. Disjoint r-block digit-sum switch producing a 2^r-term AP."
+    - lean: Arxiv260933067.factorComplexity
+      source: "paper/arxiv_2609_33067.pdf (Theorem 1.4; Section 3)"
+      note: "Arxiv260933067.lean:L44. Number of distinct length-m contiguous factors of u."
+    - lean: Arxiv260933067.sturmianSeq
+      source: "paper/arxiv_2609_33067.pdf (Theorem 1.4; Section 3)"
+      note: "Arxiv260933067.lean:L48. Sturmian binary word floor((n + 2) theta) - floor((n + 1) theta) of slope theta."
+    - lean: Arxiv260933067.IsIIDBernoulliSeq
+      source: "paper/arxiv_2609_33067.pdf (Theorems 1.1--1.3; Sections 4 and 5)"
+      note: "Arxiv260933067.lean:L52. Independent identically distributed Bernoulli(p) sequence."
+    - lean: Arxiv260933067.IsIndepBernoulliSeq
+      source: "paper/arxiv_2609_33067.pdf (Theorems 1.1--1.3; Sections 4 and 5)"
+      note: "Arxiv260933067.lean:L61. Independent inhomogeneous Bernoulli(p n) sequence."
+    - lean: Arxiv260933067.fairCoinMeasure
+      source: "paper/arxiv_2609_33067.pdf (Theorems 1.1--1.3; Sections 4 and 5)"
+      note: "Arxiv260933067.lean:L71. Fair product coin-flip measure on Nat -> Bool."
+    - lean: Arxiv260933067.canonicalFairBit
+      source: "paper/arxiv_2609_33067.pdf (Theorems 1.1--1.3; Sections 4 and 5)"
+      note: "Arxiv260933067.lean:L77. Coordinate n on Nat -> Bool valued in {0, 1}."
+  statements:
+    - lean: Arxiv260933067.subsetSumSet_eq_pos_iff
+      source: "paper/arxiv_2609_33067.pdf (Theorem 1.4; Section 2)"
+      kind: theorem
+      status: proved
+      note: "Arxiv260933067.lean:L179. For binary u, subsetSumSet u equals {m | 1 <= m} iff u = 0."
+    - lean: Arxiv260933067.maxAPLength_eq_self_iff
+      source: "paper/arxiv_2609_33067.pdf (Theorem 1.4; Section 2)"
+      kind: theorem
+      status: proved
+      note: "Arxiv260933067.lean:L212. For binary u, maxAPLength u N = N for all N >= 1 iff u = 0."
+    - lean: Arxiv260933067.disjointBlockSwitch_maxAPLength
+      source: "paper/arxiv_2609_33067.pdf (Theorem 1.4; Section 2)"
+      kind: theorem
+      status: proved
+      note: "Arxiv260933067.lean:L317. Disjoint r-block switch yields 2^r <= maxAPLength u at 2^(K + 1) and 2^(K + 2)."
+    - lean: Arxiv260933067.allOnes_maxAPLength_lower
+      source: "paper/arxiv_2609_33067.pdf (Theorem 1.4; Section 3)"
+      kind: theorem
+      status: proved
+      note: "Arxiv260933067.lean:L343. For u = 1, maxAPLength u N >= sqrt N / (2 sqrt 2) for all N >= 1."
+    - lean: Arxiv260933067.eventuallyPeriodic_maxAPLength_lower
+      source: "paper/arxiv_2609_33067.pdf (Theorem 1.4; Section 3)"
+      kind: theorem
+      status: proved
+      note: "Arxiv260933067.lean:L364. Every eventually periodic binary u achieves c sqrt N <= maxAPLength u N."
+    - lean: Arxiv260933067.linearFactorComplexity_maxAPLength_lower
+      source: "paper/arxiv_2609_33067.pdf (Theorem 1.4; Section 3)"
+      kind: theorem
+      status: proved
+      note: "Arxiv260933067.lean:L432. Complexity alpha r yields exp(c sqrt(log N)) <= maxAPLength for c < sqrt(log 2/alpha)."
+    - lean: Arxiv260933067.sturmianSeq_aperiodic_complexity_and_lower
+      source: "paper/arxiv_2609_33067.pdf (Theorem 1.4; Section 3)"
+      kind: theorem
+      status: proved
+      note: "Arxiv260933067.lean:L696. Irrational Sturmian words are binary, aperiodic, complexity m + 1, and c < sqrt(log 2)."
+    - lean: Arxiv260933067.polyFactorComplexity_maxAPLength_lower
+      source: "paper/arxiv_2609_33067.pdf (Theorem 1.4; Section 3)"
+      kind: theorem
+      status: proved
+      note: "Arxiv260933067.lean:L756. Complexity C r^beta forces exp(c (log N)^(1/(beta + 1))) <= maxAPLength u N."
+    - lean: Arxiv260933067.universal_maxAPLength_lower
+      source: "paper/arxiv_2609_33067.pdf (Theorem 1.4; Section 3)"
+      kind: theorem
+      status: proved
+      note: "Arxiv260933067.lean:L802. Uniform exp(c sqrt(log N / log(log N))) AP lower bound for all binary u."
+    - lean: Arxiv260933067.summableBias_linear_lower
+      source: "paper/arxiv_2609_33067.pdf (Theorem 1.3; Section 4)"
+      kind: theorem
+      status: proved
+      note: "Arxiv260933067.lean:L6010. Summable inhomogeneous bias yields almost-sure linear maxAPLength."
+    - lean: Arxiv260933067.decayingBias_stretchedExp_lower
+      source: "paper/arxiv_2609_33067.pdf (Theorem 1.3; Section 4)"
+      kind: theorem
+      status: proved
+      note: "Arxiv260933067.lean:L6042. Bias O(n^(-alpha)) yields a.s. exp(c (log N)^alpha) APs for c < (log 2)^(1 - alpha)."
+    - lean: Arxiv260933067.disjointBlockSwitch_barrier_allBias
+      source: "paper/arxiv_2609_33067.pdf (Theorem 1.2; Section 4)"
+      kind: theorem
+      status: proved
+      note: "Arxiv260933067.lean:L6382. Disjoint r-block switches fail below (1/2 - eps) r^2 a.s. for p in (0, 1)."
+    - lean: Arxiv260933067.allBias_maxAPLength_every_lt_sqrt_two_log_two
+      source: "paper/arxiv_2609_33067.pdf (Theorem 1.1; Section 5)"
+      kind: theorem
+      status: proved
+      note: "Arxiv260933067.lean:L6690. For p in [0, 1] and 0 < c < sqrt(2 log 2), a.s. maxAPLength >= exp(c sqrt(log N))."
+    - lean: Arxiv260933067.allBias_maxAPLength_liminf
+      source: "paper/arxiv_2609_33067.pdf (Theorem 1.1; Section 5)"
+      kind: theorem
+      status: proved
+      note: "Arxiv260933067.lean:L6860. Almost-sure liminf log(maxAPLength) / sqrt(log N) >= sqrt(2 log 2) for p in [0, 1]."
+    - lean: Arxiv260933067.fairBits_maxAPLength_unit_constant
+      source: "paper/arxiv_2609_33067.pdf (Theorem 1.1; Section 5)"
+      kind: theorem
+      status: proved
+      note: "Arxiv260933067.lean:L6903. Fair Bernoulli(1/2) explicit c = 1 lower bound and sqrt(2 log 2) liminf bound."
+    - lean: Arxiv260933067.fairBits_maxAPLength_lower
+      source: "paper/arxiv_2609_33067.pdf (Theorem 1.1; Section 5)"
+      kind: theorem
+      status: proved
+      note: "Arxiv260933067.lean:L6922. Almost-sure exp(c sqrt(log N)) lower bound for fair bits (Hegyvari-Pham-Xue Eq. (22))."
+    - lean: Arxiv260933067.canonicalFairBits_maxAPLength_sharp
+      source: "paper/arxiv_2609_33067.pdf (Theorem 1.1; Section 5)"
+      kind: theorem
+      status: proved
+      note: "Arxiv260933067.lean:L6937. Canonical fair-coin realization of the c = 1, sqrt(2 log 2), and switch-barrier bounds."

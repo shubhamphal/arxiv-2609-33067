@@ -1,0 +1,29 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "Arxiv260933067.subsetSumSet_eq_pos_iff",
+    "Arxiv260933067.maxAPLength_eq_self_iff",
+    "Arxiv260933067.disjointBlockSwitch_maxAPLength",
+    "Arxiv260933067.allOnes_maxAPLength_lower",
+    "Arxiv260933067.eventuallyPeriodic_maxAPLength_lower",
+    "Arxiv260933067.linearFactorComplexity_maxAPLength_lower",
+    "Arxiv260933067.sturmianSeq_aperiodic_complexity_and_lower",
+    "Arxiv260933067.polyFactorComplexity_maxAPLength_lower",
+    "Arxiv260933067.universal_maxAPLength_lower",
+    "Arxiv260933067.summableBias_linear_lower",
+    "Arxiv260933067.decayingBias_stretchedExp_lower",
+    "Arxiv260933067.disjointBlockSwitch_barrier_allBias",
+    "Arxiv260933067.allBias_maxAPLength_every_lt_sqrt_two_log_two",
+    "Arxiv260933067.allBias_maxAPLength_liminf",
+    "Arxiv260933067.fairBits_maxAPLength_unit_constant",
+    "Arxiv260933067.fairBits_maxAPLength_lower",
+    "Arxiv260933067.canonicalFairBits_maxAPLength_sharp"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "enable_nanoda": true
+}

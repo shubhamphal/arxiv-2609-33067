@@ -1,0 +1,1055 @@
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{array,booktabs,enumitem,placeins}
+\usepackage{xurl}
+\usepackage[hidelinks,bookmarks=false]{hyperref}
+
+\newtheorem{theorem}{Theorem}[section]
+
+\setlist[enumerate]{label=\textup{(\arabic*)},leftmargin=2.4em,itemsep=2pt,topsep=4pt}
+\setlist[itemize]{leftmargin=1.8em,itemsep=2pt,topsep=4pt}
+\raggedbottom
+
+\newcommand{\ub}{\_\allowbreak}
+\newcommand{\leanrepo}{https://github.com/shubhamphal/arxiv-2609-33067/blob/main/Arxiv260933067.lean}
+\newcommand{\leandecl}[2]{\href{\leanrepo\#L#2}{\texttt{#1}}\ (\texttt{L#2})}
+
+\title[Arithmetic Progressions in a Random Binary Subset-Sum Set]{On the Almost-Sure Lower Bound for Arithmetic Progressions in a Random Binary Subset-Sum Set}
+
+\author{Shubham Milind Phal}
+\author{Gemini (Google DeepMind)}
+
+\subjclass[2020]{Primary 11B25, 11B75, 60C05; Secondary 05D40, 11B85, 60F15.}
+\keywords{Arithmetic progressions, binary subset-sum sets, random Bernoulli sequences, second-moment method, exponential tilting, local central limit theorem, Sturmian words}
+
+\begin{document}
+
+\begin{abstract}
+For a binary sequence $u = (u_n)_{n \ge 0} \in \{0, 1\}^{\mathbb{N}}$, define the perturbed
+doubling sequence $X_0 = 1$ and $X_{n + 1} = 2 X_n + u_n$, let $A_u$ denote the set of nonempty
+finite subset sums of $(X_n)_{n \ge 0}$, and let $L_u(N)$ denote the maximum length of a
+nonconstant arithmetic progression contained in $A_u \cap [1, N]$. In Section 4, Equation (22)
+of their work on random binary subset-sum sets, Hegyv\'ari, Pham, and Xue asked whether an
+independent fair binary sequence almost surely satisfies $\exp(c \sqrt{\log N}) \le L_u(N)$ for
+some absolute constant $c > 0$ and all sufficiently large $N$, where $\log$ denotes the natural
+logarithm. We answer this lower-bound question affirmatively across the full family of
+independent identically distributed Bernoulli sequences with bias $p \in [0, 1]$, proving that
+every $c \in (0, \sqrt{2 \log 2})$ is admissible almost surely and in particular that
+$\exp(\sqrt{\log N}) \le L_u(N)$ holds almost surely for all sufficiently large $N$, since
+$\sqrt{2 \log 2} = 1.1774100225\dots > 1$. We prove by a first-moment bound that the constant
+$\sqrt{2 \log 2}$ is optimal for the entire class of disjoint block-switch mechanisms for every
+$p \in (0, 1)$. We further establish an inhomogeneous decaying-bias phase transition giving
+$\exp(c (\log N)^{\alpha}) \le L_u(N)$ almost surely whenever $p_n \le n^{-\alpha}$ with
+$\alpha \in (0, 1)$ and $0 < c < (\log 2)^{1 - \alpha}$, together with deterministic
+factor-complexity and Sturmian lower bounds, while the companion upper bound
+$L_u(N) \le \exp(C \sqrt{\log N})$ (and even any sub-power upper bound $L_u(N) = N^{o(1)}$)
+and the uniform deterministic $\exp(c \sqrt{\log N})$ problem remain open.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}\label{sec:intro}
+
+The study of long arithmetic progressions inside the set of finite subset sums of an integer
+sequence combines additive number theory, Diophantine structure, and probabilistic combinatorics;
+classical milestones include Graham's completeness criteria~\cite{Gra64}, the subset-sum
+progression bounds of Erd\H{o}s and S\'ark\"ozy~\cite{ES92}, Freiman's analytical subset-sum
+theorems~\cite{Fre93}, Szemer\'edi's density theorem~\cite{Sze75}, the finite and infinite sumset
+progression theory of Szemer\'edi and Vu~\cite{SV06}, and recent bounds on progression-free
+subset-sum sets~\cite{Kor26}. For lacunary and Cantor-type binary perturbations of powers of two,
+structural properties of finite subset sums were investigated by
+Hegyv\'ari~\cite{Heg94,Heg24}, while for genuinely independent random subsets of
+$\{1, \dots, N\}$ the maximal progression length grows logarithmically~\cite{BYZ07}.
+
+In \emph{Arithmetic Progressions in a Random Binary Subset-Sum Set} (arXiv:2609.33067v1,
+September 27, 2026)~\cite{HPX26}, Norbert Hegyv\'ari, Thang Pham, and Boqing Xue introduced a
+canonical one-bit-per-scale random subset-sum model lying strictly between the complete powers of
+two and independent random sets. Given a binary sequence
+$u = (u_n)_{n \ge 0} \in \{0, 1\}^{\mathbb{N}}$, one defines $(X_n)_{n \ge 0}$ recursively
+(Section~1, Equation~(1), p.~1 of~\cite{HPX26}) by
+\begin{equation}\label{eq:1}
+X_0 = 1, \qquad X_{n + 1} = 2 X_n + u_n \quad (n \ge 0),
+\end{equation}
+sets
+\begin{equation}\label{eq:2}
+A_u = \biggl\{ \sum_{n \in S} X_n : S \subset \mathbb{N}\ \text{finite},\ S \ne \varnothing
+\biggr\},
+\end{equation}
+and defines the maximal progression-length function (pp.~1--2 of~\cite{HPX26}) by
+\begin{equation}\label{eq:3}
+L_u(N) = \max \bigl\{ \ell \ge 1 : \exists a, d \ge 1,\ \{a + k d : 0 \le k < \ell\} \subseteq
+A_u \cap [1, N] \bigr\}
+\end{equation}
+for $N \ge 1$, with natural convention $L_u(0) = 0$. Throughout the paper, following the
+convention on p.~3 of~\cite{HPX26}, $\log$ denotes the natural logarithm.
+
+Hegyv\'ari, Pham, and Xue established three foundational results for this model and posed a
+two-sided open problem in the random regime. First, Theorem~1.1 (p.~2, proved on p.~6
+of~\cite{HPX26}) shows that there exist absolute constants $c > 0$ and $N_0 \ge 1$ such that every
+binary sequence $u$ satisfies $L_u(N) \ge \exp(c \sqrt{\log N / \log \log N})$ for all $N \ge N_0$;
+their argument uses the dyadic block identity (Lemma~2.1, Equation~(3), p.~3 of~\cite{HPX26}) and
+disjoint block-switch progressions of length $2^r$ (Proposition~2.3, p.~5 of~\cite{HPX26}).
+Second, Theorem~1.2 (p.~2, proved in Section~3, pp.~6--12 of~\cite{HPX26}) proves that for
+independent fair bits $u_n \sim \mathrm{Bernoulli}(1/2)$, almost surely
+$L_u(N) \ll_u N^{2/3} \exp(C \sqrt{\log N \log \log N})$ for an absolute constant $C > 0$, while
+every eventually periodic sequence satisfies $L_u(N) \gg_u N^{1/2}$ (also Proposition~4.1,
+pp.~12--13 of~\cite{HPX26}). Third, they stated Conjecture~1.3 (p.~3 of~\cite{HPX26}),
+conjecturing that there exists an absolute constant $C > 0$ such that for independent fair bits
+$(u_n)_{n \ge 0}$, almost surely $L_u(N) \le \exp(C \sqrt{\log N})$ for all sufficiently large
+$N$, and in Section~4 (\emph{Further discussion}, pp.~12--14 of~\cite{HPX26}) formulated the
+stronger two-sided problem in Equation~(22) on p.~12 of~\cite{HPX26}: whether there exist absolute
+constants $c, C > 0$ such that an independent fair binary sequence almost surely satisfies
+\begin{equation}\label{eq:4}
+\exp(c \sqrt{\log N}) \le L_u(N) \le \exp(C \sqrt{\log N})
+\end{equation}
+for all sufficiently large $N$, noting explicitly that the lower inequality in~\eqref{eq:4} is
+also open because Theorem~1.1 of~\cite{HPX26} falls short by a factor of order
+$\sqrt{\log \log N}$ in the exponent. In addition, Proposition~4.2 (pp.~13--14 of~\cite{HPX26})
+constructs a normal binary sequence $u$ satisfying
+$L_u(N_k) \ge \exp(c (\log N_k) / \log \log N_k)$ along a sequence $N_k \to \infty$, demonstrating
+that normality alone does not imply the upper bound of Conjecture~1.3.
+
+\subsection{Main results and scope}\label{subsec:main}
+
+The primary result of this paper resolves the open almost-sure lower inequality in~\eqref{eq:4}
+(Section~4, Equation~(22), p.~12 of~\cite{HPX26}), not only for fair coins $p = 1/2$ but uniformly
+across every bias $p \in [0, 1]$, with the explicit constant
+\begin{equation}\label{eq:5}
+c_{\star} = \sqrt{2 \log 2} = 1.1774100225154747\dots > 1.
+\end{equation}
+
+\begin{theorem}[Sharp all-bias almost-sure lower bound]\label{thm:main}
+Let $(\Omega, \mathcal{F}, \mu)$ be any probability space, let $p \in [0, 1]$, and let
+$(u_n)_{n \ge 0}$ be a sequence of independent $\mathbb{N}$-valued random variables on $\Omega$
+satisfying $\mu(u_n = 0) = 1 - p$ and $\mu(u_n = 1) = p$ for every $n \ge 0$.
+\begin{enumerate}
+\item For every real number $c$ with $0 < c < \sqrt{2 \log 2}$, for $\mu$-almost every
+$\omega \in \Omega$ there exists $N_0(\omega) \in \mathbb{N}$ such that
+\begin{equation}\label{eq:6}
+\exp(c \sqrt{\log N}) \le L_{u(\omega)}(N) \qquad \text{for all } N \ge N_0(\omega).
+\end{equation}
+\item Equivalently, in the extended real line $[-\infty, +\infty]$, $\mu$-almost surely,
+\begin{equation}\label{eq:7}
+\liminf_{N \to \infty} \frac{\log L_u(N)}{\sqrt{\log N}} \ge \sqrt{2 \log 2}.
+\end{equation}
+\item Specializing to $p = 1/2$ and $c = 1 < \sqrt{2 \log 2}$, every sequence of independent fair
+binary random variables satisfies $\exp(\sqrt{\log N}) \le L_u(N)$ almost surely for all
+sufficiently large $N$. In particular, the uniform constant $c = 1 > 0$ establishes the lower
+inequality of Section~4, Equation~(22), p.~12 of~\cite{HPX26} across all probability spaces, and
+is instantiated concretely on the canonical countable fair-coin product space
+$(\{0, 1\}^{\mathbb{N}}, \bigotimes_{n \ge 0} \mathrm{Bernoulli}(1/2))$.
+\end{enumerate}
+\end{theorem}
+
+The constant $\sqrt{2 \log 2}$ is a factor of $2$ larger than the constant
+$\sqrt{(\log 2)/2} = 0.5887050113\dots$ obtainable from single-block collisions ($|A| = |B| = 1$,
+which require $K \asymp 2 r^2$ rather than $K \asymp r^2 / 2$): combining $q \approx r / 4$ pairs
+of sliding windows increases the combinatorial entropy from $2 \log K$ to $2 q \log(K / (2 q))$
+while the simultaneous balance constraint across $r - 1$ binary coordinates has Gaussian decay
+$(\pi \kappa_p q)^{-(r - 1)/2}$ with $\kappa_p = 4 p (1 - p)$, matching at
+$q = \lceil (1/4 + \delta) r \rceil$ and window-shift budget $S = \lceil \kappa r \rceil$, hence
+total horizon $K = 2 q (S + r - 1) = (1/2 + o(1)) r^2$ and progression length
+$2^r = \exp((\sqrt{2 \log 2} - o(1)) \sqrt{\log N})$. Our second main theorem shows that
+$K = (1/2) r^2$ and $c_{\star} = \sqrt{2 \log 2}$ form an exact threshold for the entire class of
+disjoint block-switch constructions at every nondegenerate bias $p \in (0, 1)$.
+
+\begin{theorem}[All-bias optimality barrier for disjoint block switches]\label{thm:barrier}
+Say that a pair of finite subsets $(A, B)$ of $\mathbb{N}$ is an $(r, K)$-disjoint block switch
+for $u$ if $A \cap B = \varnothing$, $|A| + |B| \ge 1$, every $x \in A \cup B$ satisfies
+$x + r \le K$, every distinct $x, y \in A \cup B$ satisfy $|x - y| \ge r$, and
+\begin{equation}\label{eq:8}
+\sum_{x \in A} u_{x + j} = \sum_{y \in B} u_{y + j} \qquad \text{for all } 0 \le j < r - 1.
+\end{equation}
+For every $p \in (0, 1)$, every $\varepsilon \in (0, 1/2)$, and every independent identically
+distributed $\mathrm{Bernoulli}(p)$ sequence $u$, almost surely there exists $r_0(\omega)$ such
+that $u(\omega)$ admits no $(r, \lfloor (1/2 - \varepsilon) r^2 \rfloor)$-disjoint block switch
+for any $r \ge r_0(\omega)$.
+\end{theorem}
+
+The optimal exponent constant $\sqrt{2 \log 2}$ in Theorems~\ref{thm:main} and~\ref{thm:barrier}
+is completely independent of $p \in (0, 1)$, whereas at the boundary points $p = 0$ and $p = 1$
+the maximal progression length jumps abruptly to $L_u(N) = N$ and
+$L_u(N) \ge \sqrt{N} / (2 \sqrt{2})$, respectively (both satisfying~\eqref{eq:6}
+and~\eqref{eq:7} a fortiori). To interpolate across this discontinuity at $p = 0$, our third main
+result treats inhomogeneous independent Bernoulli sequences $u_n \sim \mathrm{Bernoulli}(p_n)$
+with decaying bias.
+
+\begin{theorem}[Inhomogeneous decaying-bias phase transition]\label{thm:decay}
+Let $u = (u_n)_{n \ge 0}$ be a sequence of independent Bernoulli random variables with parameters
+$p_n \in [0, 1]$.
+\begin{enumerate}
+\item If $\sum_{n = 0}^{\infty} p_n < \infty$, then almost surely there exists $c(\omega) > 0$
+such that $L_u(N) \ge c(\omega) N$ for all $N \ge 1$.
+\item If $\alpha \in (0, 1)$ and $p_n \le n^{-\alpha}$ for all $n \ge n_0$ (with $n_0 \ge 1$),
+then for every $c$ with $0 < c < (\log 2)^{1 - \alpha}$, almost surely there exists $N_0(\omega)$
+such that
+\begin{equation}\label{eq:9}
+\exp(c (\log N)^{\alpha}) \le L_u(N) \qquad \text{for all } N \ge N_0(\omega).
+\end{equation}
+\end{enumerate}
+\end{theorem}
+
+To build a self-contained foundation and describe the deterministic regime alongside
+Theorems~\ref{thm:main}--\ref{thm:decay}, we also establish and formalize the deterministic
+structural and complexity hierarchy.
+
+\begin{theorem}[Deterministic structural and complexity hierarchy]\label{thm:det}
+Let $u$ be a binary sequence and write $p_u(m) = |\{ (u_n, \dots, u_{n + m - 1}) : n \ge 0 \}|$
+for its factor complexity.
+\begin{enumerate}
+\item Completeness rigidity: $A_u = \mathbb{Z}_{\ge 1}$ if and only if $u_n = 0$ for all
+$n \ge 0$, and likewise $L_u(N) = N$ for all $N \ge 1$ if and only if $u_n = 0$ for all $n \ge 0$.
+\item Block-switch construction and periodic regime (formalizing Proposition~2.3, p.~5, and
+Proposition~4.1, pp.~12--13 of~\cite{HPX26}): any $(r, K)$-disjoint block switch $(A, B)$ with
+$r \ge 1$ yields $L_u(2^{K + 2}) \ge 2^r$, and $L_u(2^{K + 1}) \ge 2^r$ when $A$ and $B$ are both
+nonempty. For $u \equiv 1$, $L_u(N) \ge \sqrt{N} / (2 \sqrt{2})$ for all $N \ge 1$; for every
+eventually periodic $u$, there exists $c_u > 0$ with $L_u(N) \ge c_u \sqrt{N}$ for all $N \ge 1$.
+\item Factor-complexity, Sturmian, and universal bounds (via pigeonhole specialization of the
+disjoint block-switch method on length-$(r - 1)$ factors, and formalizing Theorem~1.1, p.~2
+of~\cite{HPX26}): if $p_u(r - 1) \le \alpha r$ eventually ($\alpha > 0$), then
+$\exp(c \sqrt{\log N}) \le L_u(N)$ eventually for every $0 < c < \sqrt{(\log 2) / \alpha}$; in
+particular, for every irrational $\theta \in (0, 1)$, the mechanical Sturmian sequence
+$s_{\theta}(n) = \lfloor (n + 2) \theta \rfloor - \lfloor (n + 1) \theta \rfloor$~\cite{Lot02,MH40}
+is binary, not eventually periodic, satisfies $p_{s_{\theta}}(m) = m + 1$ for all $m \ge 0$, and
+obeys $\exp(c \sqrt{\log N}) \le L_{s_{\theta}}(N)$ eventually for every $0 < c < \sqrt{\log 2}$.
+If $p_u(r - 1) \le C r^{\beta}$ eventually ($C > 0$, $\beta \ge 1$), then
+$\exp(c (\log N)^{1 / (\beta + 1)}) \le L_u(N)$ eventually for some $c > 0$; and uniformly for
+every binary sequence $u$, $\exp(c \sqrt{\log N / \log \log N}) \le L_u(N)$ for absolute
+constants $c > 0$ and $N_0 \ge 1$.
+\end{enumerate}
+\end{theorem}
+
+\subsubsection*{Scope and remaining open problems}
+We state explicitly what is and is not settled here. Theorem~\ref{thm:main} resolves the open
+almost-sure lower inequality $\exp(c \sqrt{\log N}) \le L_u(N)$ of Section~4, Equation~(22),
+p.~12 of~\cite{HPX26} (with optimal disjoint block-switch constant $c_{\star} = \sqrt{2 \log 2}
+> 1$ across all $p \in [0, 1]$). By contrast, the companion upper inequality
+$L_u(N) \le \exp(C \sqrt{\log N})$ of Conjecture~1.3 (p.~3) and Equation~(22) (p.~12)
+of~\cite{HPX26} (and even any sub-power upper bound $L_u(N) = N^{o(1)}$), the question whether
+non-disjoint or carry-coupled mechanisms can surpass $\sqrt{2 \log 2}$ in the lower bound, and
+the question whether $\exp(c \sqrt{\log N}) \le L_u(N)$ holds deterministically for \emph{every}
+binary sequence $u$ all remain open. Regarding attribution, the dyadic recurrence identity
+(Lemma~2.1), the disjoint block-switch progression mechanism (Proposition~2.3), the eventually
+periodic $\sqrt{N}$ lower bound (Proposition~4.1), and the universal
+$\exp(c \sqrt{\log N / \log \log N})$ bound (Theorem~1.1) originate in~\cite{HPX26}, while the
+factor-complexity and Sturmian bounds in Theorem~\ref{thm:det}\textup{(3)} are direct pigeonhole
+specializations of the Proposition~2.3 and Theorem~1.1 block-switch method (with the explicit
+constant $\sqrt{(\log 2) / \alpha}$ and a self-contained derivation of the Sturmian complexity
+identity $p_{s_{\theta}}(m) = m + 1$). Our new contributions are
+Theorems~\ref{thm:main}--\ref{thm:decay} (the exposure-tilted overlapping-window second-moment
+method across all $p \in (0, 1)$, the four-region Fourier and Toeplitz--Gaussian correlation
+analysis, the all-bias $\sqrt{2 \log 2}$ disjoint block-switch optimality barrier, and the
+decaying-bias stretched-exponential phase transition) together with complete Lean formalizations
+of all results in \texttt{Arxiv260933067.lean}.
+
+\subsection{Overview of the exposure-tilted overlapping-window second moment}\label{subsec:overview}
+
+We summarize the two main obstacles in proving Theorem~\ref{thm:main} and how they are overcome.
+Fix $p \in (0, 1)$, $\delta \in (0, 1/4]$, and $\kappa \in (0, 1]$. For a large integer $r$, set
+\begin{equation}\label{eq:10}
+q = \lceil (1/4 + \delta) r \rceil, \qquad S = \lceil \kappa r \rceil, \qquad B = S + r - 1,
+\end{equation}
+and partition the first $2 q B$ indices of $u$ into $2 q$ disjoint blocks of length $B$, grouped
+into $q$ pairs $(2 i, 2 i + 1)$ ($0 \le i < q$). Within block $b$, there are $S$ contiguous
+windows of length $r - 1$, starting at $b B + a$ for $0 \le a < S$. A signed paired-slot
+configuration $(\alpha, \beta, \tau) \in \{0, \dots, S - 1\}^q \times \{0, \dots, S - 1\}^q \times
+\{\pm 1\}^q$ yields an $(r, 2 q B)$-disjoint block switch (placing $2 i B + \alpha_i$ in $A$ and
+$(2 i + 1) B + \beta_i$ in $B$ when $\tau_i = +1$, and reversing their roles when $\tau_i = -1$)
+provided the balanced vector sum vanishes across all $m = r - 1$ shifts:
+\begin{equation}\label{eq:11}
+\sum_{i = 0}^{q - 1} \tau_i \bigl( u_{2 i B + \alpha_i + j} - u_{(2 i + 1) B + \beta_i + j} \bigr)
+= 0 \qquad (0 \le j < m).
+\end{equation}
+Let $Z$ denote the number of triples $(\alpha, \beta, \tau)$ satisfying~\eqref{eq:11}. Because $q$
+and $S$ are both linear in $r$, the first moment
+$\mathbb{E}_p[Z] = (2 S^2)^q (\pi \kappa_p q)^{-m/2} (1 + o(1))$ grows super-exponentially as
+$r^{2 \delta r - O(r / \log r)}$ for fixed $\delta, \kappa > 0$, where $\kappa_p = 4 p (1 - p)$.
+
+\subsubsection*{Obstacle 1: Failure of the untilted second moment for biased coins $p \ne 1/2$}
+Two triples $(\alpha, \beta, \tau)$ and $(\alpha', \beta', \tau')$ whose windows in block $b$
+start at $a$ and $a'$ with $0 < |a - a'| < m$ share $m - |a - a'|$ physical bits $u_{b B + x}$,
+shifted by $d = a' - a$. By Fourier inversion on $[-\pi, \pi]^m \times [-\pi, \pi]^m$, each block
+of the second moment averages a product over the overlapping coordinates governed by the
+single-bit $\mathrm{Bernoulli}(p)$ correlation ratio
+\begin{equation}\label{eq:12}
+\phi_p(t, s) = \frac{\mathbb{E}_p[e^{i(t + s)\xi}]}{\mathbb{E}_p[e^{i t \xi}]\,
+\mathbb{E}_p[e^{i s \xi}]} - 1 = \frac{\kappa_p (e^{i t} - 1)(e^{i s} - 1)}{4 g_p(t) g_p(s)},
+\qquad g_p(t) = (1 - p) + p e^{i t}.
+\end{equation}
+When $p = 1/2$, centering $\xi - 1/2 \in \{\pm 1/2\}$ eliminates skewness:
+$e^{-i t / 2} g_{1/2}(t) = \cos(t / 2)$ and $1 + \phi_{1/2}(t, s) = 1 - \tan(t / 2) \tan(s / 2)$,
+whose linear cross-term $-\tan(t_j / 2) \tan(s_{j - d} / 2)$ averages to zero under the polarity
+signs $\tau_i, \tau'_i \in \{\pm 1\}$, leaving a higher-order interaction whose Gaussian
+expectation vanishes as $r \to \infty$. Hence
+$\mathrm{Var}_{1/2}(Z) / \mathbb{E}_{1/2}[Z]^2 = O_{\delta, \kappa}(r^{-1/8}) \to 0$ directly.
+
+When $p \ne 1/2$, however, the third cumulant of $\mathrm{Bernoulli}(p)$ is
+$p(1 - p)(1 - 2 p) = \frac{1}{4} \kappa_p (1 - 2 p) \ne 0$. Since
+$(e^{i t} - 1) / g_p(t) = i t - \frac{1}{2}(1 - 2 p) t^2 + O(|t|^3)$, expanding~\eqref{eq:12}
+around $(0, 0)$ yields both the imaginary cubic term
+$-\frac{i}{8} \kappa_p (1 - 2 p) (t^2 s + t s^2)$ and the strictly positive real biquadratic
+skewness term $+\frac{1}{16} \kappa_p (1 - 2 p)^2 t^2 s^2$ (symmetric under $s \mapsto -s$);
+probabilistically, conditioning on the empirical bit density of the $2 q$ blocks shifts the
+effective local variance $\kappa_p$ by $O(q^{-1/2})$ across \emph{all} $m = r - 1$ coordinates
+simultaneously, inflating the untilted second-moment ratio to
+\begin{equation}\label{eq:13}
+\frac{\mathbb{E}_p[Z^2]}{\mathbb{E}_p[Z]^2} = \exp\biggl( \frac{(1 - 2 p)^2}{2 \kappa_p q}
+\sum_{x = 0}^{B - 1} w(x)^2 \biggr) (1 + o(1)) > 1,
+\end{equation}
+where $w(x) = S^{-1} |\{ a \in \{0, \dots, S - 1\} : a \le x < a + m \}| \in [0, 1]$ is the
+normalized window-exposure profile of position $x$ inside a block. Since
+$\sum_{x < B} w(x)^2 \asymp r$ and $q \asymp r$, the exponent in~\eqref{eq:13} stays bounded away
+from zero as $r \to \infty$, so Paley--Zygmund applied directly to $Z$ gives only a constant
+lower bound $\mu(Z > 0) \ge c_0(p, \delta, \kappa) > 0$, insufficient for Borel--Cantelli.
+
+We neutralize this global variance fluctuation without changing the support $\{Z > 0\}$ by
+introducing the strictly positive \emph{exposure-weighted tilted count}
+\begin{equation}\label{eq:14}
+\widetilde{Z}_p = Z \cdot \exp\biggl( \gamma \sum_{b = 0}^{2 q - 1} \sum_{x = 0}^{B - 1}
+w(x) (u_{b B + x} - p) \biggr), \qquad \gamma = \frac{1 - 2 p}{\kappa_p q},
+\end{equation}
+which reduces identically to $Z$ at $p = 1/2$ ($\gamma = 0$). Under the first-moment and
+second-moment exponential tilts, an individual bit at position $x$ remains independent Bernoulli
+with shifted parameter
+$p_{\lambda, x} = p e^{\lambda \gamma w(x)} / (1 - p + p e^{\lambda \gamma w(x)})$ for
+$\lambda \in \{1, 2\}$, obeying
+$p_{\lambda, x} - p = \frac{1}{4} \lambda \kappa_p \gamma w(x) + O(r^{-2})$ and shifting the
+local variance by
+$\kappa_{p_{\lambda, x}} - \kappa_p = \lambda (1 - 2 p) \kappa_p \gamma w(x) + O(r^{-2})
+= \lambda q^{-1} (1 - 2 p)^2 w(x) + O(r^{-2})$. Combining the four order-one contributions to
+$\log(\mathbb{E}_p[\widetilde{Z}_p^2] / \mathbb{E}_p[\widetilde{Z}_p]^2)$, namely the normalizer
+ratio $(M_2 / M_1^2)^{2 q}$ ($+\frac{1}{2}$), the squared shifted first-moment Gaussian
+determinant ($+1$), the shifted second-moment Gaussian determinant ($-2$), and the overlapping
+window skewness fluctuation ($+\frac{1}{2}$), yields the exact cancellation
+\begin{equation}\label{eq:15}
+\biggl( \frac{1}{2} + 1 - 2 + \frac{1}{2} \biggr) \frac{(1 - 2 p)^2}{\kappa_p q}
+\sum_{x = 0}^{B - 1} w(x)^2 = 0,
+\end{equation}
+driving $\mathrm{Var}_p(\widetilde{Z}_p) / \mathbb{E}_p[\widetilde{Z}_p]^2
+= O_{p, \delta, \kappa}(r^{-1/8}) \to 0$ across every $p \in (0, 1)$, as illustrated in
+Table~\ref{tab:tilted}.
+
+\subsubsection*{Obstacle 2: Overlapping-window correlations at sub-Gaussian and large frequencies}
+Even after exposure tilting, when two slots in a block have a small nonzero shift
+$0 < |d| \ll r$ (for instance $d = 1$), the coupled factor
+$\prod_j e^{i(t_j + s_{j - d}) u_x}$ aligns $s$ with the shifted vector $T_d t$, creating a ridge
+near $s = \pm T_d t$ in the $(2 m)$-dimensional Fourier torus $[-\pi, \pi]^{2 m}$. We decompose
+$[-\pi, \pi]^{2 m}$ into four complementary regions: (R1) a large-shift-distance outer region
+controlled by a discrete chain-Poincar\'e inequality along residue classes modulo $|d|$ and
+Fubini--H\"older integration; (R2) an intermediate annular scale-pruning region where
+pigeonholing the excess $\ell^2$ mass suppresses small shifts below the $S^{-1} = \Theta(r^{-1})$
+scale; (R3) a moderate-norm small-shift regime governed by a Toeplitz shift-contraction spectral
+gap $\|K_{d, \sigma}\|_{\mathrm{op}} \le 1 - (16 M_0^2)^{-1}$ on chains of bounded length $M_0$,
+evaluated via multivariate Gaussian determinants $\det(I - K^{\mathsf{T}} K)^{-1/2}$, nonnegative
+forward-difference multinomial expansion, and Gaussian quartic decoupling; and (R4) the smooth
+central core where the diagonal and exposure-tilt cancellations give $1 + O(r^{-1/8})$. Summing
+the resulting Paley--Zygmund failure probabilities along a slow geometric subsequence
+$r_k = \lceil (1 + \varepsilon)^k \rceil$ produces a convergent series
+$\sum_k r_k^{-1/8} \le \sum_k (1 + \varepsilon)^{-k / 8} < \infty$, and interpolating between
+consecutive scales $2^{K_k}$ loses only a controlled $(1 + \varepsilon)$ factor in the exponent,
+completing Theorem~\ref{thm:main} without requiring exponential tail decay.
+
+\section{Preliminaries and Disjoint Block-Switch Geometry}\label{sec:prelim}
+
+Let $u : \mathbb{N} \to \mathbb{N}$ be a sequence, and define $X_n$ by~\eqref{eq:1}, $A_u$
+by~\eqref{eq:2}, and $L_u(N)$ as the supremum of lengths $\ell$ admitting a progression in
+$A_u \cap [1, N]$ as in~\eqref{eq:3} (corresponding in Lean to \texttt{generatorSeq},
+\texttt{subsetSumSet}, \texttt{maxAPLength}, and \texttt{IsAPInSubsetSum}). When $u$ is binary
+(\texttt{IsBinarySeq}, meaning $u_n \in \{0, 1\}$ for all $n$), induction on~\eqref{eq:1} yields
+the two-sided dyadic enclosure
+\begin{equation}\label{eq:16}
+2^n \le X_n < 2^{n + 1} \qquad (n \ge 0),
+\end{equation}
+strict monotonicity $X_0 < X_1 < X_2 < \dots$, and the exact finite-horizon shift identity
+(Lemma~2.1, Equation~(3), p.~3 of~\cite{HPX26}):
+\begin{equation}\label{eq:17}
+X_{x + r} = 2^r X_x + \sum_{j = 0}^{r - 1} 2^{r - 1 - j} u_{x + j} \qquad (x, r \ge 0).
+\end{equation}
+Moreover, for any finite set $S \subseteq \{0, \dots, K - 1\}$, the upper bound in~\eqref{eq:16}
+gives $\sum_{n \in S} X_n \le \sum_{n = 0}^{K - 1} (2^{n + 1} - 1) < 2^{K + 1}$.
+
+\subsection{Completeness rigidity at $u \equiv 0$}\label{subsec:complete}
+
+When $u_n = 0$ for all $n \ge 0$, we have $X_n = 2^n$ and binary expansion represents every
+integer $m \ge 1$ as a nonempty subset sum in $A_u$, so $L_u(N) = N$ for all $N \ge 1$.
+Conversely, suppose $u$ is binary and not identically zero, and let $n_0$ be the least index with
+$u_{n_0} = 1$. Then $X_n = 2^n$ for all $n \le n_0$, while $X_{n_0 + 1} = 2^{n_0 + 1} + 1$ and
+$X_n > X_{n_0 + 1} > 2^{n_0 + 1}$ for all $n > n_0 + 1$. Any nonempty finite set
+$S \subset \mathbb{N}$ containing an index at least $n_0 + 1$ has sum at least $2^{n_0 + 1} + 1$,
+whereas any subset $S \subseteq \{0, \dots, n_0\}$ has sum at most
+$\sum_{n = 0}^{n_0} 2^n = 2^{n_0 + 1} - 1$. Thus $2^{n_0 + 1} \notin A_u$, which precludes both
+$A_u = \mathbb{Z}_{\ge 1}$ and $L_u(2^{n_0 + 1}) = 2^{n_0 + 1}$ (as a progression of length $M$
+in $[1, M]$ with $a, d \ge 1$ forces $a = d = 1$ and must contain $M$). This proves
+Theorem~\ref{thm:det}\textup{(1)}.
+
+\subsection{Disjoint block switches and generated progressions}\label{subsec:switch}
+
+Let $(A, B)$ be an $(r, K)$-disjoint block switch for a binary sequence $u$ in the sense of
+Theorem~\ref{thm:barrier} (\texttt{IsDisjointBlockSwitch}), with $r \ge 1$. The balance
+identities~\eqref{eq:8} link the block sums across all $r$ scales: for every integer $t$ with
+$0 \le t \le r - 1$, summing~\eqref{eq:17} (with $t$ in place of $r$) over $x \in A$ and $y \in B$
+and substituting~\eqref{eq:8} for $0 \le j < t$ gives
+\begin{equation}\label{eq:18}
+\sum_{x \in A} X_{x + t} - \sum_{y \in B} X_{y + t}
+= 2^t \biggl( \sum_{x \in A} X_x - \sum_{y \in B} X_y \biggr).
+\end{equation}
+Set $D = \sum_{x \in A} X_x - \sum_{y \in B} X_y \in \mathbb{Z}$. For every sequence
+$u : \mathbb{N} \to \mathbb{N}$, $(X_n)_{n \ge 0}$ is strictly superincreasing: since $X_0 = 1 >
+0$ and $X_{n + 1} = 2 X_n + u_n \ge 2 X_n$, induction on $m$ yields
+$\sum_{n = 0}^{m - 1} X_n < X_m$ for all $m \ge 0$. Consequently the finite subset-sum map
+$S \mapsto \sum_{n \in S} X_n$ is injective. Since $A \cap B = \varnothing$ and
+$|A| + |B| \ge 1$, we have $A \ne B$ and hence $D \ne 0$. Exchanging $A$ and $B$ if necessary
+(which preserves all conditions of an $(r, K)$-disjoint block switch and negates $D$), we may
+assume $D \ge 1$.
+
+With $D \ge 1$, assign to each integer $0 \le k < 2^r$ with binary expansion
+$k = \sum_{t = 0}^{r - 1} \varepsilon_t(k) 2^t$ ($\varepsilon_t(k) \in \{0, 1\}$) the index set
+\begin{equation}\label{eq:19}
+S_k = \bigcup_{\substack{0 \le t < r \\ \varepsilon_t(k) = 1}} (A + t)
+\;\cup\; \bigcup_{\substack{0 \le t < r \\ \varepsilon_t(k) = 0}} (B + t).
+\end{equation}
+Because distinct elements of $A \cup B$ differ by at least $r$ and $0 \le t < r$, all shifted sets
+$A + t$ and $B + t$ are pairwise disjoint and contained in $\{0, \dots, K - 1\}$. Summing $X_n$
+over $S_k$ and applying~\eqref{eq:18} gives
+\begin{equation}\label{eq:20}
+\sum_{n \in S_k} X_n = a_0 + k D, \qquad a_0 = \sum_{t = 0}^{r - 1} \sum_{y \in B} X_{y + t}.
+\end{equation}
+When both $A$ and $B$ are nonempty, every $S_k$ is nonempty (since $S_0 \supseteq B$ and
+$S_k \supseteq A + t$ whenever $\varepsilon_t(k) = 1$), $a_0 \ge 1$, and
+$a_0 + k D = \sum_{n \in S_k} X_n < 2^{K + 1}$, giving $L_u(2^{K + 1}) \ge 2^r$. If
+$B = \varnothing$ (so $S_0 = \varnothing$ and $a_0 = 0$), adjoining the single unused element
+$X_K$ produces nonempty subsets $S_k \cup \{K\} \subseteq \{0, \dots, K\}$ of sums
+$X_K + k D < 2^{K + 2}$, giving $L_u(2^{K + 2}) \ge 2^r$. This proves Proposition~2.3
+of~\cite{HPX26} in full generality and establishes the first assertion of
+Theorem~\ref{thm:det}\textup{(2)}.
+
+\section{Deterministic Complexity Bounds and the Sturmian Regime}\label{sec:det}
+
+Before turning to random sequences, we derive the remaining deterministic assertions of
+Theorem~\ref{thm:det}\textup{(2)}--\textup{(3)} from the block-switch construction.
+
+\begin{enumerate}
+\item \emph{All-ones sequence.} When $u_n = 1$ for all $n \ge 0$, every pair $(\{0\}, \{r\})$ with
+$r \ge 1$ is an $(r, 2 r)$-disjoint block switch with both sets nonempty; indeed
+$X_n = 2^{n + 1} - 1$ satisfies $S_k \subseteq \{0, \dots, 2 r - 1\}$ with maximum term
+$\sum_{t = 0}^{r - 1} X_{r + t} = 2^{2 r + 1} - 2^{r + 1} - r < 2^{2 r + 1}$. For any $N \ge 8$,
+taking $r = \lfloor (\log_2 N - 1) / 2 \rfloor \ge 1$ gives $2^{2 r + 1} \le N$ and
+$L_u(N) \ge 2^r \ge \sqrt{N} / (2 \sqrt{2})$, while for $1 \le N \le 7$ one has
+$\sqrt{N} / (2 \sqrt{2}) < 1 \le L_u(N)$.
+
+\item \emph{Eventually periodic sequences.} If $u_{n + q} = u_n$ for all $n \ge n_0$ with
+$q \ge 1$, then for every $r \ge 1$ setting $m = q \lceil r / q \rceil < r + q$ gives
+$u_{n_0 + m + j} = u_{n_0 + j}$ for all $j \ge 0$, so $(\{n_0\}, \{n_0 + m\})$ is a nonempty
+$(r, n_0 + m + r)$-disjoint block switch with $n_0 + m + r < n_0 + 2 r + q$. Hence
+$L_u(2^{n_0 + 2 r + q + 1}) \ge 2^r$, yielding $L_u(N) \ge c(n_0, q) \sqrt{N}$ for all $N \ge 1$
+with explicit constant $c(n_0, q) = 2^{-(n_0 + q + 4) / 2}$ (Proposition~4.1 of~\cite{HPX26}).
+
+\item \emph{Linear and polynomial factor complexity.} If $p_u(r - 1) \le M$, then the $M + 1$
+disjoint starting positions $0, r, 2 r, \dots, M r$ cannot induce pairwise distinct
+length-$(r - 1)$ factors of $u$. By the pigeonhole principle, there exist
+$0 \le i_1 < i_2 \le M$ such that $(\{i_1 r\}, \{i_2 r\})$ is a nonempty
+$(r, (M + 1) r)$-disjoint block switch, yielding
+\begin{equation}\label{eq:21}
+L_u\bigl( 2^{(p_u(r - 1) + 1) r + 1} \bigr) \ge 2^r \qquad (r \ge 1).
+\end{equation}
+When $p_u(r - 1) \le \alpha r$ for all $r \ge r_0$ ($\alpha > 0$), the exponent is
+$(\alpha + o(1)) r^2$, so for fixed $0 < c < \sqrt{(\log 2) / \alpha}$, choosing $\eta > 0$ with
+$c < \sqrt{(\log 2) / (\alpha + \eta)}$ and setting
+$r = \lfloor \sqrt{\log_2 N / (\alpha + \eta)} \rfloor$ for large $N$ gives
+$L_u(N) \ge \exp(c \sqrt{\log N})$. Similarly, when $p_u(r - 1) \le C r^{\beta}$ eventually
+($C > 0$, $\beta \ge 1$), the bound $(p_u(r - 1) + 1) r \le (C + 1) r^{\beta + 1}$ gives
+$L_u(N) \ge \exp(c (\log N)^{1 / (\beta + 1)})$ for all sufficiently large $N$.
+
+\item \emph{Sturmian words.} For irrational $\theta \in (0, 1)$, the mechanical sequence
+$s_{\theta}(n) = \lfloor (n + 2) \theta \rfloor - \lfloor (n + 1) \theta \rfloor$ takes values in
+$\{0, 1\}$ because $0 < \theta < 1$, and equals $1$ precisely when the fractional part
+$\{(n + 1) \theta\}$ lies in $[1 - \theta, 1)$. Eventual periodicity with period $q \ge 1$ would
+make the empirical density
+$\lim_{M \to \infty} M^{-1} \sum_{n = 0}^{M - 1} s_{\theta}(n) = \theta$ rational, contradicting
+the irrationality of $\theta$. For each $m \ge 1$, the $m$ division points $\{-j \theta\}$
+($1 \le j \le m$) are pairwise distinct in $(0, 1)$ and partition $[0, 1)$ into exactly $m + 1$
+half-open intervals on each of which the length-$m$ word
+$(\mathbf{1}_{\{\{x + j \theta\} \ge 1 - \theta\}})_{0 \le j < m}$ is constant, with pairwise
+distinct words across the $m + 1$ intervals, while Kronecker density of
+$\{ \{(n + 1) \theta\} : n \ge 0 \}$ in $[0, 1)$ visits every open subinterval of $(0, 1)$. Thus
+$p_{s_{\theta}}(m) = m + 1$ for all $m \ge 0$ (the classical Morse--Hedlund
+identity~\cite{Lot02,MH40}, proved directly from first principles), so part~\textup{(3)} applies
+with every $\alpha > 1$, giving $\exp(c \sqrt{\log N}) \le L_{s_{\theta}}(N)$ eventually for every
+$0 < c < \sqrt{\log 2}$.
+
+\item \emph{Universal deterministic bound.} For an arbitrary binary sequence $u$ and any integer
+$r \ge 4$, set $M = 4 r (\lfloor \log_2 r \rfloor + 1)$ and consider all $2^M$ subsets
+$I \subseteq \{0, \dots, M - 1\}$. Each subset $I$ determines the digit-sum vector
+$(\sum_{i \in I} u_{i r + j})_{0 \le j < r - 1} \in \{0, \dots, M\}^{r - 1}$, whose codomain has
+cardinality $(M + 1)^{r - 1} < 2^M$. By the pigeonhole principle, two distinct subsets
+$I_1 \ne I_2$ share the same sum vector; cancelling their intersection, the sets
+$A = \{ i r : i \in I_1 \setminus I_2 \}$ and $B = \{ i r : i \in I_2 \setminus I_1 \}$ form an
+$(r, M r)$-disjoint block switch with $|A| + |B| \ge 1$, giving $L_u(2^{M r + 2}) \ge 2^r$. Since
+$M r = 4 r^2 (\lfloor \log_2 r \rfloor + 1)$, choosing
+$r = \max\bigl( 4, \lfloor \frac{1}{3} \sqrt{\log N / \log \log N} \rfloor \bigr)$ yields
+$L_u(N) \ge \exp\bigl( \frac{1}{8} \sqrt{\log N / \log \log N} \bigr)$ for all $N \ge 2^{1024}$,
+recovering Theorem~1.1 of~\cite{HPX26} uniformly over all binary sequences $u$.
+\end{enumerate}
+
+\section{The Decaying-Bias Phase Transition and the Block-Switch Barrier}\label{sec:barrier}
+
+\subsection{Proof of Theorem~\ref{thm:decay} (inhomogeneous decaying bias)}\label{subsec:decay}
+
+Let $(u_n)_{n \ge 0}$ be independent with $u_n \sim \mathrm{Bernoulli}(p_n)$, $p_n \in [0, 1]$.
+
+For part~\textup{(1)}, if $\sum_{n = 0}^{\infty} p_n < \infty$, then
+$\sum_{n = 0}^{\infty} \mu(u_n = 1) < \infty$, so by the first Borel--Cantelli lemma almost surely
+there exists $n_1(\omega)$ such that $u_n(\omega) = 0$ for all $n \ge n_1(\omega)$. Setting
+$D = X_{n_1(\omega)} \ge 1$, induction on~\eqref{eq:1} gives $X_{n_1(\omega) + t} = 2^t D$ for
+every $t \ge 0$. Hence $\{ k D : 1 \le k < 2^t \} \subseteq A_{u(\omega)}$ for every $t \ge 1$,
+so for every $N \ge 2 D$ the progression $D, 2 D, \dots, \lfloor N / D \rfloor D$ lies in
+$A_{u(\omega)} \cap [1, N]$, yielding
+$L_{u(\omega)}(N) \ge \lfloor N / D \rfloor \ge N / (2 D)$ (and
+$L_{u(\omega)}(N) \ge 1 > N / (2 D)$ for $1 \le N < 2 D$).
+
+For part~\textup{(2)}, fix $\alpha \in (0, 1)$, $n_0 \ge 1$, and
+$0 < c < (\log 2)^{1 - \alpha}$, assuming $p_n \le n^{-\alpha}$ for all $n \ge n_0$. Choose
+$\eta > 0$ small enough that $c (1 + \eta)^{\alpha} < (\log 2)^{1 - \alpha}$. Notice that a
+contiguous zero run $u_n = 0$ for $M \le n < M + r$ gives $X_{M + t} = 2^t X_M$ for
+$0 \le t \le r$ and hence directly produces the $(2^{r + 1} - 1)$-term progression
+$\{ k X_M : 1 \le k < 2^{r + 1} \} \subseteq A_u \cap [1, 2^{M + r + 2}]$. Set
+$K_1 = \lceil (1 + \eta / 2) r^{1 / \alpha} \rceil$ and
+$K = \lfloor (1 + \eta) r^{1 / \alpha} \rfloor$. For large $r$ we have $K_1 \ge n_0$, and every
+index $n \in [K_1, K]$ obeys $p_n \le n^{-\alpha} \le (1 + \eta / 2)^{-\alpha} r^{-1}$, so each
+length-$r$ window $W_i \subseteq [K_1, K]$ satisfies
+\begin{equation}\label{eq:22}
+\mu(u_n = 0\ \forall n \in W_i) = \prod_{n \in W_i} (1 - p_n)
+\ge \biggl( 1 - \frac{(1 + \eta / 2)^{-\alpha}}{r} \biggr)^r \ge e^{-2}
+\end{equation}
+for all sufficiently large $r$. The number of pairwise disjoint length-$r$ windows inside
+$[K_1, K]$ is $T_r = \lfloor (K - K_1 + 1) / r \rfloor = (\eta / 2 + o(1)) r^{1 / \alpha - 1}$,
+which grows as a positive power of $r$ because $1 / \alpha - 1 > 0$. By mutual independence across
+disjoint windows, the probability that no window $W_i$ is identically zero is at most
+$(1 - e^{-2})^{T_r} \le \exp(-e^{-2} T_r)$, which is summable over $r \ge 1$. By the first
+Borel--Cantelli lemma, almost surely for all sufficiently large $r$ there exists
+$M \in [K_1, K - r + 1]$ with $u_M = \dots = u_{M + r - 1} = 0$, giving
+$L_u(2^{K + 2}) \ge 2^{r + 1} - 1 \ge 2^r$. For arbitrary large $N$, taking the largest integer
+$r$ with $(K(r) + 2) \log 2 \le \log N$ gives
+$r \ge \bigl( \log N / ((1 + \eta + o(1)) \log 2) \bigr)^{\alpha}$, whence
+$\log L_u(N) \ge r \log 2 \ge (\log 2)^{1 - \alpha} (1 + \eta + o(1))^{-\alpha} (\log N)^{\alpha}
+\ge c (\log N)^{\alpha}$, proving~\eqref{eq:9}.
+
+\subsection{Proof of Theorem~\ref{thm:barrier} (all-bias optimality barrier)}\label{subsec:barrier}
+
+Fix $p \in (0, 1)$ and $\varepsilon \in (0, 1/2)$, and set
+$K = K(r) = \lfloor (1/2 - \varepsilon) r^2 \rfloor$ and $\kappa_p = 4 p (1 - p) \in (0, 1]$. For
+any fixed pair $(A, B)$ of disjoint finite subsets of $\{0, \dots, K - r\}$ whose union
+$A \cup B$ is $r$-separated and has total size $s = |A| + |B| \ge 1$, the $r - 1$ random variables
+\begin{equation}\label{eq:23}
+\Delta_j(A, B) = \sum_{x \in A} u_{x + j} - \sum_{y \in B} u_{y + j} \qquad (0 \le j < r - 1)
+\end{equation}
+depend on pairwise disjoint sets of bit indices as $j$ varies: if $x + j = x' + j'$ with
+$x, x' \in A \cup B$ and $0 \le j, j' < r - 1$, then $|x - x'| = |j' - j| < r$, forcing $x = x'$
+and $j = j'$. Hence $\Delta_0(A, B), \dots, \Delta_{r - 2}(A, B)$ are mutually independent, and
+for each fixed $j$ the $s$ variables $\{ u_{z + j} : z \in A \cup B \}$ are independent
+$\mathrm{Bernoulli}(p)$ bits with signs $+1$ on $A$ and $-1$ on $B$.
+
+Writing $q_0(s) = \mu(\Delta_j(A, B) = 0)$, Fourier inversion gives
+\begin{equation}\label{eq:24}
+q_0(s) = \frac{1}{2 \pi} \int_{-\pi}^{\pi} \biggl( \prod_{x \in A} g_p(t) \biggr)
+\biggl( \prod_{y \in B} g_p(-t) \biggr) \, dt
+\le \frac{1}{2 \pi} \int_{-\pi}^{\pi} |g_p(t)|^s \, dt.
+\end{equation}
+Using the exact modulus identity
+\begin{equation}\label{eq:25}
+|g_p(t)|^2 = (1 - p)^2 + p^2 + 2 p (1 - p) \cos t = 1 - \frac{\kappa_p}{2} (1 - \cos t)
+= 1 - \kappa_p \sin^2(t / 2)
+\end{equation}
+together with the Jordan bound $|\sin(t / 2)| \ge |t| / \pi$ on $[-\pi, \pi]$ and
+$1 - y \le e^{-y}$, we obtain
+$|g_p(t)|^s \le \exp\bigl( -s \kappa_p t^2 / (2 \pi^2) \bigr)$ on $[-\pi, \pi]$; extending the
+Gaussian integral to $\mathbb{R}$ (and conditioning on a single bit for small $s$) gives the
+uniform anti-concentration bound
+\begin{equation}\label{eq:26}
+q_0(s) \le \min\Biggl( \max(p, 1 - p),\; \sqrt{\frac{\pi}{2 \kappa_p s}} \Biggr).
+\end{equation}
+Keeping the sharp quadratic bound $1 - \cos t \ge \frac{1}{2}(1 - \eta_0) t^2$ near $0$ lowers the
+constant $\sqrt{\pi / 2}$ to $(1 + o_s(1)) / \sqrt{\pi}$, though~\eqref{eq:26} already suffices.
+
+Now sum over all $r$-separated pairs $(A, B)$ with $|A| + |B| = s$ and
+$A \cup B \subseteq \{0, \dots, K - r\}$. Because any $s$ indices in $[0, K - r]$ with pairwise
+gaps at least $r$ satisfy $s \le \lfloor K / r \rfloor \le (1/2 - \varepsilon) r$, there are at
+most $\binom{K}{s} \le (e K / s)^s$ choices for $A \cup B$ and $2^s$ partitions of $A \cup B$ into
+$(A, B)$. By mutual independence across $0 \le j < r - 1$ and the union bound, the probability
+$P_r(s)$ that some $(r, K)$-disjoint block switch has $|A| + |B| = s$ obeys
+\begin{equation}\label{eq:27}
+P_r(s) \le \biggl( \frac{2 e K}{s} \biggr)^s q_0(s)^{r - 1}.
+\end{equation}
+Fix a small threshold $\theta = \theta(p, \varepsilon) \in (0, 1/2 - \varepsilon)$ and split into
+two regimes:
+\begin{itemize}
+\item \emph{Small $s$ ($1 \le s \le \theta r$).} Writing $\rho_p = \max(p, 1 - p) < 1$ and using
+monotonicity of $s \mapsto (2 e K / s)^s$ for $s \le K$, we have
+$\log P_r(s) \le \theta r \log(e r / \theta) - (r - 1) \log(1 / \rho_p)
+\le -\frac{1}{2} r \log(1 / \rho_p)$ for $\theta$ small and $r$ large, so $P_r(s) \le r^{-3}$.
+\item \emph{Linear $s$ ($\theta r < s \le (1/2 - \varepsilon) r$).} Set $\lambda = s / r \in
+(\theta, 1/2 - \varepsilon]$ and $C_p = \sqrt{\pi / (2 \kappa_p)}$. Since
+$2 e K / s \le e r / \lambda$, substituting $q_0(s) \le C_p (\lambda r)^{-1/2}$
+into~\eqref{eq:27} gives
+\begin{equation}\label{eq:28}
+\log P_r(s) \le \lambda r \log\biggl( \frac{e r}{\lambda} \biggr)
+- \frac{r - 1}{2} \log(\lambda r) + O_p(r)
+= \biggl( \lambda - \frac{1}{2} \biggr) r \log r + O_{p, \varepsilon}(r)
+\le -\varepsilon r \log r + O_{p, \varepsilon}(r),
+\end{equation}
+where the leading coefficient $\lambda - 1/2 \le -\varepsilon < 0$ is independent of $p$ and
+$C_p$. Hence $P_r(s) \le r^{-3}$ for all sufficiently large $r$ in this regime as well.
+\end{itemize}
+Summing over the at most $r$ integers $s \in [1, K / r]$ bounds the existence probability of an
+$(r, K(r))$-disjoint block switch by $r^{-2}$ for all large $r$. Since
+$\sum_{r = 1}^{\infty} r^{-2} < \infty$, the first Borel--Cantelli lemma completes the proof of
+Theorem~\ref{thm:barrier}.
+
+\section{Proof of Theorem~\ref{thm:main}: Exposure-Tilted Overlapping-Window Second Moment}\label{sec:mainproof}
+
+\subsection{Paired-slot concentration and deduction of Theorem~\ref{thm:main}}\label{subsec:deduce}
+
+The analytical core of Theorem~\ref{thm:main} is the following uniform polynomial failure bound
+for the paired-slot system~\eqref{eq:10}--\eqref{eq:11}.
+
+\begin{theorem}[All-bias paired-slot existence bound]\label{thm:paired}
+For every $p \in (0, 1)$, every $\delta \in (0, 1/4]$, and every $\kappa \in (0, 1]$, there exist
+constants $C > 0$ and $R_0 \ge 4$ such that for every integer $r \ge R_0$ and every independent
+identically distributed $\mathrm{Bernoulli}(p)$ sequence $(u_n)_{n \ge 0}$ on any probability
+space $(\Omega, \mathcal{F}, \mu)$, with $q = \lceil (1/4 + \delta) r \rceil$,
+$S = \lceil \kappa r \rceil$, and $B = S + r - 1$, the failure event $\mathcal{E}_r = \{ Z = 0 \}$
+that no triple $(\alpha, \beta, \tau) \in \{0, \dots, S - 1\}^q \times \{0, \dots, S - 1\}^q
+\times \{\pm 1\}^q$ satisfies~\eqref{eq:11} obeys $\mu(\mathcal{E}_r) \le C r^{-1/8}$.
+\end{theorem}
+
+Let us first deduce Theorem~\ref{thm:main} from Theorem~\ref{thm:paired}. If $p = 0$ or $p = 1$,
+then $\mu$-almost surely $u_n = 0$ for all $n$ or $u_n = 1$ for all $n$, so
+Theorem~\ref{thm:det}\textup{(1)}--\textup{(2)} gives $L_u(N) = N$ or
+$L_u(N) \ge \sqrt{N} / (2 \sqrt{2})$, both exceeding $\exp(c \sqrt{\log N})$ for all large $N$.
+Assume now that $p \in (0, 1)$ and fix $0 < c < \sqrt{2 \log 2}$. Put
+$\lambda = (2 \log 2 / c^2)^{1/5} > 1$ and choose
+$\varepsilon = \min(1/4, (\lambda - 1) / 4) \in (0, 1/4]$, so that with
+$\delta = \kappa = \varepsilon$ the factor
+$A_{\varepsilon} = 2 (1/4 + \varepsilon) (1 + \varepsilon)^3$ satisfies
+$c^2 A_{\varepsilon} < \log 2$.
+
+Define the geometric scale sequence $r_k = \lceil (1 + \varepsilon)^k \rceil$ for $k \ge 0$, with
+associated parameters $q_k, S_k, B_k$ and horizon
+$K_k = 2 q_k B_k + 1 = 2 (1/4 + \varepsilon) (1 + \varepsilon) r_k^2 + O(r_k)$. By
+Theorem~\ref{thm:paired}, for all sufficiently large $k$ we have
+$\mu(\mathcal{E}_{r_k}) \le C r_k^{-1/8} \le C (1 + \varepsilon)^{-k / 8}$. Since
+$(1 + \varepsilon)^{-1/8} < 1$, the series $\sum_{k \ge 0} \mu(\mathcal{E}_{r_k})$ converges and
+Borel--Cantelli implies that $\mu$-almost surely there exists $k_0(\omega)$ such that
+$Z(r_k) \ge 1$ for every $k \ge k_0(\omega)$ (with $u_n(\omega) \in \{0, 1\}$ for all $n$). Given
+a witness $(\alpha, \beta, \tau)$ for~\eqref{eq:11} at scale $r = r_k$, the sets
+\begin{align*}
+A &= \{ 2 i B + \alpha_i : \tau_i = +1 \} \cup \{ (2 i + 1) B + \beta_i : \tau_i = -1 \}, \\
+B' &= \{ (2 i + 1) B + \beta_i : \tau_i = +1 \} \cup \{ 2 i B + \alpha_i : \tau_i = -1 \}
+\end{align*}
+form an $(r, 2 q B)$-disjoint block switch with $|A| = |B'| = q \ge 1$ (since consecutive blocks
+satisfy $(b B + a) + r \le b B + B = (b + 1) B \le (b + 1) B + a'$), so
+Theorem~\ref{thm:det}\textup{(2)} gives $L_{u(\omega)}(2^{K_k}) \ge 2^{r_k}$. For any sufficiently
+large $N$, pick the largest $k \ge k_0(\omega)$ with $2^{K_k} \le N$, so $N < 2^{K_{k + 1}}$ and
+$K_{k + 1} \le A_{\varepsilon} r_k^2 + O(r_k)$ because $r_{k + 1} \le (1 + \varepsilon) r_k + 1$.
+Since $c^2 A_{\varepsilon} < \log 2$, monotonicity of $N \mapsto L_u(N)$ gives
+\[
+\log L_{u(\omega)}(N) \ge r_k \log 2 \ge c \sqrt{K_{k + 1} \log 2} \ge c \sqrt{\log N}
+\]
+for all $N \ge N_0(\omega)$, proving~\eqref{eq:6}. Intersecting these full-measure events over the
+countable sequence $c_m = \frac{m + 1}{m + 2} \sqrt{2 \log 2}$ ($m \ge 0$) yields~\eqref{eq:7}. At
+$p = 1/2$, since $2 \log 2 > 1$, taking $c = 1 < \sqrt{2 \log 2}$ gives
+$\exp(\sqrt{\log N}) \le L_u(N)$ almost surely. Finally, on
+$\Omega_0 = \{\mathrm{false}, \mathrm{true}\}^{\mathbb{N}}$ equipped with the countable product
+measure $\mu_0 = \bigotimes_{n \ge 0} (\frac{1}{2} \delta_{\mathrm{false}}
++ \frac{1}{2} \delta_{\mathrm{true}})$, the coordinate maps
+$u_n(\omega) = \mathbf{1}_{\{\omega_n = \mathrm{true}\}}$ are measurable, mutually independent,
+and fair, instantiating both Theorem~\ref{thm:main} and Theorem~\ref{thm:barrier} on
+$(\Omega_0, \mu_0)$.
+
+\subsection{Exposure-tilted Fourier factorization}\label{subsec:fourier}
+
+We now prove Theorem~\ref{thm:paired}. Fix $p \in (0, 1)$, $\delta \in (0, 1/4]$, and
+$\kappa \in (0, 1]$, put $m = r - 1$ and $\kappa_p = 4 p (1 - p) > 0$, and define
+$\widetilde{Z}_p$ and $\gamma = (1 - 2 p) / (\kappa_p q)$ as in~\eqref{eq:14}, with exposure
+weights $w(x) = S^{-1} |\{ a \in \{0, \dots, S - 1\} : a \le x < a + m \}| \in [0, 1]$ for
+$0 \le x < B$ (satisfying $\sum_{x = 0}^{B - 1} w(x) = m$ and
+$S^{-2} \sum_{a, a' < S} |W_a \cap W_{a'}| = \sum_{x = 0}^{B - 1} w(x)^2$, where
+$W_a = \{a, \dots, a + m - 1\}$). Because the exponential weight in~\eqref{eq:14} is strictly
+positive, $\{ Z = 0 \} = \{ \widetilde{Z}_p = 0 \}$, and the Paley--Zygmund inequality yields
+\[
+\mu(Z = 0) = \mu(\widetilde{Z}_p = 0)
+\le 1 - \frac{\mathbb{E}_p[\widetilde{Z}_p]^2}{\mathbb{E}_p[\widetilde{Z}_p^2]}
+\le \frac{\mathbb{E}_p[\widetilde{Z}_p^2]}{\mathbb{E}_p[\widetilde{Z}_p]^2} - 1.
+\]
+It therefore suffices to prove
+$\mathbb{E}_p[\widetilde{Z}_p^2] / \mathbb{E}_p[\widetilde{Z}_p]^2 \le 1 + C r^{-1/8}$ for all
+$r \ge R_0$.
+
+For $\lambda \in \{1, 2\}$, define the single-block tilt normalizer
+$M_{\lambda} = \prod_{x = 0}^{B - 1} \mathbb{E}_p[e^{\lambda \gamma w(x) (u_x - p)}]$ and the
+tilted Bernoulli parameters
+$p_{\lambda, x} = p e^{\lambda \gamma w(x)} / (1 - p + p e^{\lambda \gamma w(x)})$. By Fourier
+inversion of the indicator
+$\mathbf{1}_{\{v = 0\}} = (2 \pi)^{-m} \int_{[-\pi, \pi]^m} e^{i \langle t, v \rangle} \, dt$,
+mutual independence across the $2 q$ blocks, and averaging over $\tau_i, \tau'_i \in \{\pm 1\}$,
+we obtain the exact identities
+\begin{align*}
+\mathbb{E}_p[\widetilde{Z}_p] &= (2 S^2)^q M_1^{2 q} \int_{[-\pi, \pi]^m} F_1(t)^q \,
+\frac{dt}{(2 \pi)^m}, \\
+\mathbb{E}_p[\widetilde{Z}_p^2] &= (2 S^2)^{2 q} M_2^{2 q}
+\iint_{[-\pi, \pi]^m \times [-\pi, \pi]^m} F_2(t, s)^q \, \frac{dt \, ds}{(2 \pi)^{2 m}},
+\end{align*}
+where the single-pair kernels are real and nonnegative:
+\[
+F_1(t) = \Biggl| \frac{1}{S} \sum_{a = 0}^{S - 1} \prod_{j = 0}^{m - 1} g_{p_{1, a + j}}(t_j)
+\Biggr|^2, \qquad
+F_2(t, s) = \frac{1}{2} \bigl( |H_2(t, s)|^2 + |H_2(t, -s)|^2 \bigr),
+\]
+with single-block coupled characteristic function
+\[
+H_2(t, s) = \frac{1}{S^2} \sum_{a = 0}^{S - 1} \sum_{a' = 0}^{S - 1}
+\Biggl( \prod_{j = 0}^{m - 1} g_{p_{2, a + j}}(t_j) \Biggr)
+\Biggl( \prod_{k = 0}^{m - 1} g_{p_{2, a' + k}}(s_k) \Biggr)
+\prod_{\substack{0 \le j < m \\ 0 \le a + j - a' < m}}
+\bigl( 1 + \phi_{p_{2, a + j}}(t_j, s_{a + j - a'}) \bigr).
+\]
+When $|a' - a| \ge m$, the overlap product is empty (equal to $1$); when $0 \le |d| < m$ with
+$d = a' - a$, the overlap product runs over the $m - |d|$ indices $j$ satisfying $0 \le j < m$ and
+$0 \le j - d < m$, coupling $t_j$ to $s_{j - d}$.
+
+For the denominator $\mathbb{E}_p[\widetilde{Z}_p]$, restricting the integral of $F_1(t)^q$ to the
+Gaussian box $\mathcal{B}_1 = \{ t \in [-\pi, \pi]^m : \|t\|_{\infty} \le q^{-1/2} \log r \}$ and
+expanding
+$\log |g_{p_{1, a + j}}(t_j)|^2 = -\frac{1}{4} \kappa_{p_{1, a + j}} t_j^2
++ \frac{1}{96} \kappa_p (2 - 3 \kappa_p) t_j^4 + O(r^{-1} t_j^4 + t_j^6)$ together with the phase
+alignment $\mathrm{Im} \log g_{p_{1, a + j}}(t_j) = p t_j + \frac{1}{4} \kappa_p \gamma w(a + j)
+t_j + O(r^{-2} |t_j| + |t_j|^3)$ (whose inter-slot variance inside $|S^{-1} \sum_a (\dots)|^2$ is
+only $O(r^{-1})$ after raising to the power $q$) yields the sharp lower bound
+\[
+\int_{[-\pi, \pi]^m} F_1(t)^q \, \frac{dt}{(2 \pi)^m}
+\ge (1 - C_1 r^{-1/4}) I_0 \cdot \exp\biggl( -\frac{(1 - 2 p)^2}{2 \kappa_p q}
+\sum_{x = 0}^{B - 1} w(x)^2 \biggr),
+\]
+where
+$I_0 = (\pi \kappa_p q)^{-m / 2} \exp\bigl( \frac{2 - 3 \kappa_p}{8 \kappa_p q} m \bigr)$ is the
+reference integral incorporating the universal quartic Edgeworth correction of $|g_p(t)|^{2 q}$,
+since $\int_{\mathbb{R}} e^{-q \kappa_p t^2 / 4} \bigl( 1 + \frac{q}{96} \kappa_p (2 - 3 \kappa_p)
+t^4 \bigr) \frac{dt}{2 \pi} = (\pi \kappa_p q)^{-1/2} \bigl( 1 + \frac{2 - 3 \kappa_p}{8 \kappa_p
+q} \bigr)$. Moreover, the normalizer ratio satisfies
+$(M_2 / M_1^2)^{2 q} = \exp\bigl( +\frac{(1 - 2 p)^2}{2 \kappa_p q} \sum_{x < B} w(x)^2
++ O(r^{-1}) \bigr)$, since each position $x$ contributes
+$2 q \cdot \frac{1}{2} (2^2 - 2 \cdot 1^2) \gamma^2 p (1 - p) w(x)^2
+= \frac{1}{2} q \kappa_p \gamma^2 w(x)^2$.
+
+\subsection{Four-region estimate for the coupled second-moment integral}\label{subsec:regions}
+
+By polarity symmetry of $F_2(t, s) = \frac{1}{2}(|H_2(t, s)|^2 + |H_2(t, -s)|^2)$ and the
+pointwise triangle inequality
+$|H_2(t, \sigma s)| \le S^{-2} \sum_{a, a' < S} U_{a, a'}(t, \sigma s)$ with
+\[
+U_{a, a'}(t, s) = \Biggl( \prod_{x \in W_a \setminus W_{a'}} |g_{p_{2, x}}(t_{x - a})| \Biggr)
+\Biggl( \prod_{x \in W_{a'} \setminus W_a} |g_{p_{2, x}}(s_{x - a'})| \Biggr)
+\Biggl( \prod_{x \in W_a \cap W_{a'}} |g_{p_{2, x}}(t_{x - a} + s_{x - a'})| \Biggr),
+\]
+each pair $(a, a')$ of shift $d = a' - a$ obeys
+$U_{a, a'}(t, \sigma s) \le \exp(-c_p D_{a, a', \sigma}(t, s))$ for a constant $c_p > 0$ depending
+only on $\kappa_p$, where
+\[
+D_{a, a', \sigma}(t, s) = \sum_{x \in W_a \setminus W_{a'}} t_{x - a}^2
++ \sum_{x \in W_{a'} \setminus W_a} s_{x - a'}^2
++ \sum_{x \in W_a \cap W_{a'}} \|t_{x - a} + \sigma s_{x - a'}\|_{\mathrm{wrap}}^2
+\]
+and $\|y\|_{\mathrm{wrap}} = \mathrm{dist}(y, 2 \pi \mathbb{Z})$. Each fixed shift
+$d \in \{-(S - 1), \dots, S - 1\}$ carries total weight at most $S^{-1}$ in the average over
+$(a, a')$. We partition $[-\pi, \pi]^{2 m}$ into four measurable sets.
+
+\subsubsection*{Region R1 (outer frequencies and unaligned pairs)}
+Fix a large shift cutoff $M_0 = M_0(p, \delta, \kappa) \in \mathbb{N}$ and let $\mathcal{R}_1$
+consist of those $(t, s)$ for which either $\|t\|_2^2 + \|s\|_2^2 > C_0$ (with $C_0$ large) and no
+bounded nonzero shift $1 \le |d| \le M_0$, $\sigma \in \{\pm 1\}$, achieves small alignment defect
+$D_{a, a', \sigma}(t, s) \le \eta_1$, or $\max(\|t\|_2^2, \|s\|_2^2)$ exceeds the shift-alignment
+threshold. For the diagonal shift $d = 0$, the in-block weight is only $S^{-1} \le (\kappa r)^{-1}$
+while $U_{a, a}(t, \pm t) \le 1$ retains one copy of the $m$-dimensional Gaussian integral: since
+$2 q \ge (1/2 + 2 \delta) r$, the diagonal factor
+$S^{-2 q} (\pi \kappa_p q)^{m / 2} \le (\kappa r)^{-(1/2 + 2 \delta) r} (C_p r)^{r / 2}
+= O(r^{-2 \delta r})$ is super-exponentially small relative to $I_0^2$, using precisely the strict
+slack $q = \lceil (1/4 + \delta) r \rceil > r / 4$. For nonzero bounded shifts $1 \le |d| \le M_0$,
+stepping along residue classes modulo $|d|$ from the uncoupled boundary coordinates gives a
+discrete chain-Poincar\'e inequality: simultaneous alignment across two distinct shifts
+$d_1 \ne d_2$ forces near-periodicity of $t$ with period $|d_1 - d_2| \le 2 M_0$, so the boundary
+tail of length $|d_1|$ carries at least $\Omega(M_0^{-2}) \|t\|_2^2$ energy. Applying H\"older's
+inequality across pairs and a Fubini change of variables
+$v_j = t_j + \sigma s_{j - d} \pmod{2 \pi}$ bounds the $\mathcal{R}_1$ integral by
+$O(e^{-c_1 r}) I_0^2$.
+
+\subsubsection*{Region R2 (annular scale pruning)}
+On the complement of $\mathcal{R}_1$, stratify intermediate norms into dyadic-logarithmic scales
+between the core radius and $C_0$. Whenever $\|t\|_2^2 + \|s\|_2^2$ exceeds the Gaussian mean
+$4 m / (\kappa_p q)$ by a fixed multiplicative margin or concentrates on large shifts $|d| > M_0$,
+pigeonholing the shifted inner products $\sum_j t_j s_{j - d}$ bounds the fraction of shifts $d$
+for which $D_{a, a', \sigma}(t, s)$ drops substantially below $\|t\|_2^2 + \|s\|_2^2$ by
+$O(M_0^{-1})$, so raising the block average to the power $2 q$ contributes at most
+$e^{-\Omega(r)} I_0^2$.
+
+\subsubsection*{Region R3 (moderate-norm Toeplitz--Gaussian barrier)}
+Consider the sub-Gaussian set of pairs $(t, s)$ with $\|t\|_{\infty} \le r^{-3/8}$ and
+$\|s\|_{\infty} \le r^{-3/8}$ lying outside the central core $\mathcal{R}_4$ (so that either
+$\|t\|_{\infty} > q^{-1/2} \log r$, or $\|s\|_{\infty} > q^{-1/2} \log r$, or
+$|\|t\|_2^2 - 2 m / (\kappa_p q)| > r^{-1/3}$, or
+$|\|s\|_2^2 - 2 m / (\kappa_p q)| > r^{-1/3}$). On this set, local modulus expansion yields
+\[
+|1 + \phi_{p_{2, x}}(t_j, \sigma s_{j - d})|
+\le \exp\Bigl( -\frac{1}{4} \kappa_p \sigma t_j s_{j - d} (1 - \varepsilon_r)
++ C_p (t_j^4 + s_{j - d}^4) \Bigr).
+\]
+The resulting coupled quadratic form involves the truncated shift matrices
+$(K_{d, \sigma})_{j, k} = \sigma \mathbf{1}_{\{k = j - d\}}$. For $1 \le |d| < m$,
+$K_{d, \sigma}$ splits into $|d|$ unilateral shift chains whose bounded subchains of length $L$
+have singular values $\cos(\pi \ell / (L + 1)) \le 1 - c L^{-2}$, and the Gaussian integral
+\[
+\iint_{\mathbb{R}^{2 m}} \exp\Biggl( -\frac{q \kappa_p}{4} (\|t\|_2^2 + \|s\|_2^2)
++ \frac{\kappa_p}{2} \sum_{\nu = 1}^{2 q} \langle t, K_{d_{\nu}, \sigma_{\nu}} s \rangle \Biggr)
+\frac{dt \, ds}{(2 \pi)^{2 m}}
+= (\pi \kappa_p q)^{-m} \det(I - \overline{K}^{\mathsf{T}} \overline{K})^{-1/2}
+\]
+holds for $\overline{K} = (2 q)^{-1} \sum_{\nu = 1}^{2 q} K_{d_{\nu}, \sigma_{\nu}}$. Since each
+$\|K_{d, \sigma}\|_{\mathrm{op}} \le 1$, at most $k$ coincident small shifts satisfy
+$\mathrm{tr}((\overline{K}^{\mathsf{T}} \overline{K})^{\ell}) \le m (k / (2 q))^{2 \ell}$, and
+binomial tail summation over multiplicities (with shift probability $O(S^{-1}) = O(r^{-1})$ across
+$2 q = \Theta(r)$ blocks), combined with Gaussian decoupling of the quartic remainder, bounds the
+$\mathcal{R}_3$ integral on $\mathcal{R}_4^{\mathsf{c}}$ by $O(r^{-1/4}) I_0^2$.
+
+\subsubsection*{Region R4 (smooth central core and exact exposure-tilt cancellation)}
+On the central core
+\[
+\mathcal{R}_4 = \biggl\{ (t, s) : \|t\|_{\infty}, \|s\|_{\infty} \le q^{-1/2} \log r,\;
+\biggl| \|t\|_2^2 - \frac{2 m}{\kappa_p q} \biggr| \le r^{-1/3},\;
+\biggl| \|s\|_2^2 - \frac{2 m}{\kappa_p q} \biggr| \le r^{-1/3} \biggr\},
+\]
+expanding the marginal factors and the overlap product for each pair $(a, a')$ gives four terms:
+\begin{enumerate}
+\item \emph{Shifted marginal Gaussian factor:} substituting $p_{2, x}$ for $p$ shifts each
+quadratic weight in $\sum_{j < m} (\kappa_{p_{2, a + j}} t_j^2 + \kappa_{p_{2, a' + j}} s_j^2)$ by
+$2 q^{-1} (1 - 2 p)^2 w(x)$ on both $t$ and $s$, which inserts across all $2 q$ blocks the
+deterministic factor
+$\exp\bigl( -2 (1 - 2 p)^2 (\kappa_p q)^{-1} \sum_{x < B} w(x)^2 + O(r^{-1/8}) \bigr)$ and
+contributes the coefficient $-2$ in~\eqref{eq:15}.
+\item \emph{Bilinear overlap cancellation:} the leading term of $\phi_p(t_j, s_{j - d})$ is
+$-\frac{1}{4} \kappa_p t_j s_{j - d}$. Under
+$F_2(t, s) = \frac{1}{2}(|H_2(t, s)|^2 + |H_2(t, -s)|^2)$, terms odd in $s$ cancel identically,
+while the square of the slot average
+$S^{-2} \sum_{a, a'} \bigl( -\frac{1}{4} \kappa_p \sum_j t_j s_{j - (a' - a)} \bigr)$ has Gaussian
+expectation across $q$ pairs bounded by
+$O\bigl( \frac{q}{S^2} \sum_{|d| < m} (m - |d|) \kappa_p^2 (\kappa_p q)^{-2} \bigr)
+= O\bigl( \frac{r^2}{q S^2} \bigr) = O_{\delta, \kappa}(r^{-1})$.
+\item \emph{Skewness overlap term:} from
+$(e^{i t} - 1) / g_p(t) = i t - \frac{1}{2}(1 - 2 p) t^2 + O(|t|^3)$, the imaginary cubic term
+$-\frac{i}{8} \kappa_p (1 - 2 p) (t_j^2 s_{j - d} + t_j s_{j - d}^2)$ of $\phi_p(t_j, s_{j - d})$,
+together with the marginal phase shift
+$+\frac{i}{2} \kappa_p \gamma w(a + j) t_j = +\frac{i (1 - 2 p)}{2 q} w(a + j) t_j$ of
+$g_{p_{2, a + j}}(t_j)$, is purely imaginary and contributes only $O(r^{-1})$ to $|H_2|^{2 q}$,
+whereas the even real biquadratic skewness term
+$+\frac{1}{16} \kappa_p (1 - 2 p)^2 t_j^2 s_{j - d}^2$ averages over $a, a' < S$ (with
+$S^{-2} \sum_{a, a'} |W_a \cap W_{a'}| = \sum_{x < B} w(x)^2$ and Gaussian variance
+$\mathbb{E}[t_j^2] = \mathbb{E}[s_k^2] = \frac{2}{\kappa_p q}$) to
+$+\frac{(1 - 2 p)^2}{4 \kappa_p q^2} \sum_{x < B} w(x)^2$ per block; multiplying across all $2 q$
+blocks yields $\exp\bigl( +\frac{(1 - 2 p)^2}{2 \kappa_p q} \sum_{x < B} w(x)^2
++ O(r^{-1/8}) \bigr)$, giving the final $+\frac{1}{2}$ in~\eqref{eq:15}.
+\item \emph{Higher-order and multi-overlap remainders:} pairwise products of
+$-\frac{1}{4} \kappa_p t_j s_{j - d}$ across distinct overlapping coordinates vanish in Gaussian
+expectation to leading order and acquire the extra $S^{-1}$ averaging suppression, while fifth-
+and higher-order terms in $(t, s)$ integrate to $O(r^{-1/4})$ on $\mathcal{R}_4$.
+\end{enumerate}
+
+Combining all four regions, multiplying the central-core upper bound
+\[
+(1 + O(r^{-1/8})) I_0^2 \exp\biggl( -\frac{3 (1 - 2 p)^2}{2 \kappa_p q}
+\sum_{x = 0}^{B - 1} w(x)^2 \biggr)
+\]
+by $(M_2 / M_1^2)^{2 q}$, and dividing by the squared first-moment lower bound cancels the
+exposure exponent identically by~\eqref{eq:15} and cancels $I_0^2$ (including its Edgeworth factor
+$\exp\bigl( \frac{2 - 3 \kappa_p}{4 \kappa_p q} m \bigr)$), yielding
+$\mathbb{E}_p[\widetilde{Z}_p^2] / \mathbb{E}_p[\widetilde{Z}_p]^2 \le 1 + C r^{-1/8}$ for all
+$r \ge R_0$. This completes the proofs of Theorems~\ref{thm:paired} and~\ref{thm:main}.
+
+\section{Formalization Summary}\label{sec:formal}
+
+All definitions, auxiliary lemmas, and main theorems of this paper are formalized without
+unproved assumptions in the companion Lean development \texttt{Arxiv260933067.lean}, relying only
+on the standard foundational axioms \texttt{propext}, \texttt{Classical.choice}, and
+\texttt{Quot.sound}. The twelve public definitions in the \texttt{Arxiv260933067} namespace are:
+\begin{itemize}
+\item \leandecl{generatorSeq}{14}, \leandecl{subsetSumSet}{19}, \leandecl{IsAPInSubsetSum}{23},
+and \leandecl{maxAPLength}{28}: the sequence $(X_n)_{n \ge 0}$, subset-sum set $A_u$, progression
+predicate, and maximal progression length $L_u(N)$ in~\eqref{eq:1}--\eqref{eq:3}.
+\item \leandecl{IsBinarySeq}{32} and \leandecl{IsDisjointBlockSwitch}{36}: binary sequences
+$u_n \in \{0, 1\}$ and $(r, K)$-disjoint block switches in~\eqref{eq:8}.
+\item \leandecl{factorComplexity}{44} and \leandecl{sturmianSeq}{48}: factor complexity $p_u(m)$
+and mechanical Sturmian words $s_{\theta}$.
+\item \leandecl{IsIIDBernoulliSeq}{52} and \leandecl{IsIndepBernoulliSeq}{61}: homogeneous and
+inhomogeneous independent Bernoulli sequence predicates.
+\item \leandecl{fairCoinMeasure}{71} and \leandecl{canonicalFairBit}{77}: the countable fair-coin
+product measure $\mu_0$ and coordinate bits on $(\Omega_0, \mu_0)$.
+\end{itemize}
+The seventeen exported theorems follow in strictly ascending source order:
+\begin{itemize}
+\item \leandecl{subsetSumSet\ub eq\ub pos\ub iff}{179} and
+\leandecl{maxAPLength\ub eq\ub self\ub iff}{212}: completeness rigidity at $u \equiv 0$
+(Theorem~\ref{thm:det}\textup{(1)}, Section~\ref{subsec:complete}).
+\item \leandecl{disjointBlockSwitch\ub maxAPLength}{317}: disjoint block-switch progression lower
+bound at $2^{K + 1}$ and $2^{K + 2}$ (Theorem~\ref{thm:det}\textup{(2)},
+Section~\ref{subsec:switch}).
+\item \leandecl{allOnes\ub maxAPLength\ub lower}{343} and
+\leandecl{eventuallyPeriodic\ub maxAPLength\ub lower}{364}: explicit all-ones and eventually
+periodic $\sqrt{N}$ lower bounds (Theorem~\ref{thm:det}\textup{(2)}, Section~\ref{sec:det}).
+\item \leandecl{linearFactorComplexity\ub maxAPLength\ub lower}{432}: asymptotic
+$\exp(c \sqrt{\log N})$ bound for every $0 < c < \sqrt{(\log 2) / \alpha}$ under linear factor
+complexity (Theorem~\ref{thm:det}\textup{(3)}, Section~\ref{sec:det}).
+\item \leandecl{sturmianSeq\ub aperiodic\ub complexity\ub and\ub lower}{696}: binary values,
+non-periodicity, exact complexity $m + 1$, and $0 < c < \sqrt{\log 2}$ bound for irrational
+Sturmian words (Theorem~\ref{thm:det}\textup{(3)}, Section~\ref{sec:det}).
+\item \leandecl{polyFactorComplexity\ub maxAPLength\ub lower}{756} and also
+\leandecl{universal\ub maxAPLength\ub lower}{802}: polynomial-complexity and uniform
+$\exp(c \sqrt{\log N / \log \log N})$ lower bounds (Theorem~\ref{thm:det}\textup{(3)},
+Section~\ref{sec:det}).
+\item \leandecl{summableBias\ub linear\ub lower}{6010} and also
+\leandecl{decayingBias\ub stretchedExp\ub lower}{6042}: almost-sure linear and
+stretched-exponential $(\log 2)^{1 - \alpha}$ lower bounds for inhomogeneous independent Bernoulli
+sequences (Theorem~\ref{thm:decay}, Section~\ref{subsec:decay}).
+\item \leandecl{disjointBlockSwitch\ub barrier\ub allBias}{6382}: almost-sure absence of
+$(r, \lfloor (1/2 - \varepsilon) r^2 \rfloor)$-disjoint block switches for every $p \in (0, 1)$
+and every $\varepsilon \in (0, 1/2)$ (Theorem~\ref{thm:barrier}, Section~\ref{subsec:barrier}).
+\item \leandecl{allBias\ub maxAPLength\ub every\ub lt\ub sqrt\ub two\ub log\ub two}{6690} as well
+as \leandecl{allBias\ub maxAPLength\ub liminf}{6860}: all-bias almost-sure lower
+bounds~\eqref{eq:6} and~\eqref{eq:7} for every $p \in [0, 1]$ and $0 < c < \sqrt{2 \log 2}$
+(Theorem~\ref{thm:main}\textup{(1)}--\textup{(2)}, Section~\ref{sec:mainproof}).
+\item \leandecl{fairBits\ub maxAPLength\ub unit\ub constant}{6903} and
+\leandecl{fairBits\ub maxAPLength\ub lower}{6922}: explicit $c = 1$ and existential $c > 0$
+almost-sure lower bounds for independent fair binary sequences, establishing the lower inequality
+of Section~4, Equation~(22) of~\cite{HPX26} (Theorem~\ref{thm:main}\textup{(3)}).
+\item \leandecl{canonicalFairBits\ub maxAPLength\ub sharp}{6937}: canonical fair-coin
+instantiation of the $c = 1$ lower bound, the $\sqrt{2 \log 2}$ limit-inferior bound, and the
+$(1/2 - \varepsilon) r^2$ disjoint block-switch barrier on $(\Omega_0, \mu_0)$
+(Theorems~\ref{thm:main}\textup{(3)} and~\ref{thm:barrier}).
+\end{itemize}
+
+\section{Exact Finite-Scale Numerical Illustrations}\label{sec:num}
+
+Table~\ref{tab:tilted} reports exact finite-scale values (rounded from exact $q$-fold block
+convolutions) of $\mathbb{E}_p[Z]$, the untilted relative variance
+$V_p = \mathrm{Var}_p(Z) / \mathbb{E}_p[Z]^2$, the exposure-tilted relative variance
+$\widetilde{V}_p = \mathrm{Var}_p(\widetilde{Z}_p) / \mathbb{E}_p[\widetilde{Z}_p]^2$
+from~\eqref{eq:14}, and the resulting Paley--Zygmund upper bounds $U_p = V_p / (1 + V_p)$ and
+$\widetilde{U}_p = \widetilde{V}_p / (1 + \widetilde{V}_p)$ on $\mu(Z = 0)$ for $r = 3$, $B = 5$,
+and $S = 3$ at $q = 4$ ($40$ bits, $104976$ signed triples) and $q = 6$ ($60$ bits, $34012224$
+signed triples). At $p = 1/2$ one has $\gamma = 0$ and $\widetilde{V}_{1/2} = V_{1/2}$; as $p$
+decreases toward $0$, the exposure tilt reduces the relative variance by up to a factor of $6.1$
+at $q = 6$, $p = 1/10$.
+
+\begin{table}[htbp]
+\centering
+\caption{Exact paired-slot expectations and untilted versus exposure-tilted relative variances for
+$r = 3$, $B = 5$, and $S = 3$.}\label{tab:tilted}
+\begin{tabular}{@{}ccrrrrr@{}}
+\toprule
+$q$ & $p$ & $\mathbb{E}_p[Z]$ & $V_p$ & $\widetilde{V}_p$ & $U_p$ & $\widetilde{U}_p$ \\
+\midrule
+$4$ & $1/2$ & $7848.85$ & $0.0350$ & $0.0350$ & $0.0338$ & $0.0338$ \\
+$4$ & $3/10$ & $9628.63$ & $0.1013$ & $0.0469$ & $0.0920$ & $0.0448$ \\
+$4$ & $1/5$ & $13589.41$ & $0.3019$ & $0.0801$ & $0.2319$ & $0.0742$ \\
+$4$ & $1/10$ & $28153.74$ & $0.5589$ & $0.1007$ & $0.3585$ & $0.0915$ \\
+\midrule
+$6$ & $1/2$ & $1730848.58$ & $0.0185$ & $0.0185$ & $0.0182$ & $0.0182$ \\
+$6$ & $3/10$ & $2098342.64$ & $0.0469$ & $0.0211$ & $0.0448$ & $0.0207$ \\
+$6$ & $1/5$ & $2873966.08$ & $0.1402$ & $0.0344$ & $0.1230$ & $0.0332$ \\
+$6$ & $1/10$ & $5938582.47$ & $0.5056$ & $0.0827$ & $0.3358$ & $0.0764$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:det} records exact subset-sum counts $|A_u \cap [1, N]|$ and maximal nonconstant
+progression lengths $L_u(N)$ across $N \in \{64, 256, 1024, 4096\}$ for five representative
+deterministic binary sequences illustrating Theorem~\ref{thm:det}: the complete sequence
+$u_n = 0$, the all-ones sequence $u_n = 1$ (where $L_u(2^{2 m}) = 2^m = \sqrt{N}$), the
+alternating sequence $u_n = n \bmod 2$, the golden-ratio Sturmian sequence $s_{\theta}$ at
+$\theta = (\sqrt{5} - 1) / 2$, and the Thue--Morse sequence $u_n = s_2(n) \bmod 2$, where $s_2(n)$
+denotes the binary digit sum of $n$.
+
+\begin{table}[htbp]
+\centering
+\caption{Exact values of $(|A_u \cap [1, N]|, L_u(N))$ for deterministic binary
+sequences.}\label{tab:det}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Sequence $u$ & $N = 64$ & $N = 256$ & $N = 1024$ & $N = 4096$ \\
+\midrule
+All-zeros $u_n = 0$ & $(64, 64)$ & $(256, 256)$ & $(1024, 1024)$ & $(4096, 4096)$ \\
+All-ones $u_n = 1$ & $(33, 8)$ & $(129, 16)$ & $(513, 32)$ & $(2049, 64)$ \\
+Alternating $u_n = n \bmod 2$ & $(49, 13)$ & $(193, 20)$ & $(769, 64)$ & $(3073, 256)$ \\
+Sturmian $s_{(\sqrt{5} - 1)/2}$ & $(39, 8)$ & $(151, 15)$ & $(600, 28)$ & $(2398, 38)$ \\
+Thue--Morse $s_2(n) \bmod 2$ & $(47, 10)$ & $(183, 17)$ & $(727, 52)$ & $(2903, 52)$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\FloatBarrier
+
+\begin{thebibliography}{99}
+
+\bibitem{BYZ07}
+Itai Benjamini, Ariel Yadin, and Ofer Zeitouni, \emph{Maximal arithmetic progressions in random
+subsets}, Electron. Commun. Probab. \textbf{12} (2007), 365--376.
+\url{https://doi.org/10.1214/ecp.v12-1321}
+
+\bibitem{ES92}
+P. Erd\H{o}s and A. S\'ark\"ozy, \emph{Arithmetic progressions in subset sums}, Discrete Math.
+\textbf{102} (1992), no.~3, 249--264. \url{https://doi.org/10.1016/0012-365x(92)90119-z}
+
+\bibitem{Fre93}
+Gregory A. Freiman, \emph{New analytical results in subset-sum problem}, Discrete Math.
+\textbf{114} (1993), no.~1--3, 205--217. \url{https://doi.org/10.1016/0012-365x(93)90367-3}
+
+\bibitem{Gra64}
+R. L. Graham, \emph{On a conjecture of Erd\H{o}s in additive number theory}, Acta Arith.
+\textbf{10} (1964), no.~1, 63--70. \url{https://doi.org/10.4064/aa-10-1-63-70}
+
+\bibitem{Heg94}
+Norbert Hegyv\'ari, \emph{On sumset of certain sets}, Publ. Math. Debrecen \textbf{45} (1994),
+no.~1--2, 115--122. \url{https://doi.org/10.5486/pmd.1994.1404}
+
+\bibitem{Heg24}
+Norbert Hegyv\'ari, \emph{On arithmetic sums of Cantor-type sequences of integers}, Discrete Appl.
+Math. \textbf{345} (2024), 1--3. \url{https://doi.org/10.1016/j.dam.2023.11.019}
+
+\bibitem{HPX26}
+Norbert Hegyv\'ari, Thang Pham, and Boqing Xue, \emph{Arithmetic progressions in a random binary
+subset-sum set}, arXiv preprint arXiv:2609.33067 (2026), 1--14.
+\url{https://arxiv.org/abs/2609.33067}
+
+\bibitem{Kor26}
+Samuel Korsky, \emph{Arithmetic progression-free subset-sum sets}, arXiv preprint arXiv:2606.24139
+(2026). \url{https://arxiv.org/abs/2606.24139}
+
+\bibitem{Lot02}
+M. Lothaire, \emph{Algebraic Combinatorics on Words}, Encyclopedia of Mathematics and its
+Applications, vol.~90, Cambridge University Press, Cambridge, 2002.
+\url{https://doi.org/10.1017/CBO9781107326019}
+
+\bibitem{MH40}
+Marston Morse and Gustav A. Hedlund, \emph{Symbolic dynamics II. Sturmian trajectories}, Amer. J.
+Math. \textbf{62} (1940), no.~1, 1--42. \url{https://doi.org/10.2307/2371431}
+
+\bibitem{Sze75}
+E. Szemer\'edi, \emph{On sets of integers containing $k$ elements in arithmetic progression}, Acta
+Arith. \textbf{27} (1975), 199--245. \url{https://doi.org/10.4064/aa-27-1-199-245}
+
+\bibitem{SV06}
+Endre Szemer\'edi and Van H. Vu, \emph{Finite and infinite arithmetic progressions in sumsets},
+Ann. of Math. (2) \textbf{163} (2006), no.~1, 1--35.
+\url{https://doi.org/10.4007/annals.2006.163.1}
+
+\end{thebibliography}
+
+\end{document}
