@@ -8,6 +8,8 @@ public import Mathlib.Probability.Independence.InfinitePi
 
 @[expose] public section
 
+set_option maxSynthPendingDepth 3
+
 namespace Arxiv260933067
 
 /-- Recursive generator sequence `X_0 = 1`, `X_{n + 1} = 2 X_n + u_n`. -/

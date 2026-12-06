@@ -2217,7 +2217,7 @@ private theorem q6m {p : ℝ} (hp0 : 0 < p) (hp1 : p < 1) {q S n : ℕ}
   rw[←q2j (q0g fun _ _=>norm_nonneg _),←q2j (norm_nonneg _),q2D _ r0.ne',q2D _ r0.ne',
    z2R,rpow_one,prod_pow]
  have hh:=z2g (volume.restrict (q6 n)) B
-  (fun x=>z2q (by cases x<;>[exact cM.norm.pow _;
+  (fun x=>z2q (by cases x<;>[exact cM.norm.pow _;<;>dsimp[B,cond]
    exact (continuous_finsetProd _ fun j _=>cq j).pow _]))
   (fun x _=>qj (by cases x<;>[exact norm_nonneg _;exact q0g fun _ _=>norm_nonneg _]) _) wt
   (fun x=>by cases x<;>[exact qH qK r0;exact qH (qM (by omega)) r0]) ws (by rwa[funext pr])
