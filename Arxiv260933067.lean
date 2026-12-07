@@ -2218,8 +2218,8 @@ private theorem q6m {p : ℝ} (hp0 : 0 < p) (hp1 : p < 1) {q S n : ℕ}
    z2R,rpow_one,prod_pow]
  have hh:=z2g (volume.restrict (q6 n)) B
   (fun x=>z2q (by cases x<;>[exact cM.norm.pow _;
-   exact (continuous_finset_prod _ fun j _=>cq j).pow _]))
-  (fun x _=>qj (by cases x<;>[exact norm_nonneg _;exact q0g fun _ _=>norm_nonneg _]) _) wt
+   exact (continuous_finset_prod Finset.univ fun j _=>cq j).pow (2*q)]))
+  (fun x _=>qj (by cases x<;>[exact norm_nonneg _;exact Finset.prod_nonneg fun _ _=>norm_nonneg _]) _) wt
   (fun x=>by cases x<;>[exact qH qK r0;exact qH (qM (by omega)) r0]) ws (by rwa[funext pr])
   Zn
  simp_rw[pr,Fintype.prod_bool] at hh;rw[show ∫ t in q6 n,B true t=Z^n by
@@ -4482,7 +4482,7 @@ private theorem q6A {n} (J K' : z4J n) {K : z4K n} {a t} :0<a->0<t->2≤a*t^2->(
   Fin n=>ℝ).symm.trans (MeasurableEquiv.piEquivPiSubtypeProd (fun _=>ℝ) P)
  have mp:MeasurePreserving e volume volume:=by
   convert (volume_measurePreserving_sumPiEquivProdPi_symm (fun _:Fin n ⊕ Fin n=>ℝ)).trans
-   (volume_preserving_piEquivPiSubtypeProd (fun _=>ℝ) P);rfl
+   (volume_preserving_piEquivPiSubtypeProd (fun _=>ℝ) P)
  let G (v:{m // ¬P m}->ℝ):=z4p K a t J K' (e.symm (0,v));let g1 (u:{m // P m}->ℝ):=∏m,z4r a t (u m)
  have ev u v m:Sum.elim (e.symm (u,v)).1 (e.symm (u,v)).2 m =
   if h:P m then u ⟨m,h⟩ else v ⟨m,h⟩:=by cases m <;> rfl
