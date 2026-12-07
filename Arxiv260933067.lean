@@ -2219,7 +2219,7 @@ private theorem q6m {p : ℝ} (hp0 : 0 < p) (hp1 : p < 1) {q S n : ℕ}
  have hh:=z2g (volume.restrict (q6 n)) B
   (fun x=>z2q (by cases x<;>[exact cM.norm.pow _;
    exact (continuous_finset_prod Finset.univ fun j _=>cq j).pow (2*q)]))
-  (fun x _=>qj (by cases x<;>[exact norm_nonneg _;exact Finset.prod_nonneg fun _ _=>norm_nonneg _]) _) wt
+  (fun x t=>qj (by cases x<;>[exact norm_nonneg _;exact Finset.prod_nonneg fun j _=>norm_nonneg (qf p (t j))]) _) wt
   (fun x=>by cases x<;>[exact qH qK r0;exact qH (qM (by omega)) r0]) ws (by rwa[funext pr])
   Zn
  simp_rw[pr,Fintype.prod_bool] at hh;rw[show ∫ t in q6 n,B true t=Z^n by
